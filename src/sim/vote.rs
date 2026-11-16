@@ -19,8 +19,15 @@ fn experience(sim: &Sim, ending: &str) -> f32 {
                 + colony.tree.researched_in(Branch::Xenology) as f32 * 0.02
         }
         "beacon" => {
+            // The recovered lifeboat beacon proves human signals can still be heard.
+            let lifeboat_signal = colony
+                .expeditions
+                .visited_sites
+                .iter()
+                .any(|site| site == "fallen_lifeboat");
             (colony.stats.deaths as f32 * 0.04).min(0.25)
                 + colony.tree.researched_in(Branch::Industry) as f32 * 0.02
+                + if lifeboat_signal { 0.08 } else { 0.0 }
         }
         "rootbound" => {
             (sim.world.built().filter(|s| s.crop.is_some()).count() as f32 * 0.02).min(0.2)

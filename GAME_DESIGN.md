@@ -58,6 +58,8 @@ act has a climactic event that tests what the colony built.
 *Rootbound* binds the colony to the planet's living network. *Ascendant*
 awakens the precursor spire. Each needs its own capstone technology and
 megaproject, and survivors hold their own views on which future is right.
+Returning from the still-pinging Fallen Lifeboat lends a small, hopeful pull
+toward Beacon, independent of casualties.
 The colony **fails** if every survivor dies or leaves, or if colony morale
 stays in collapse for too long.
 

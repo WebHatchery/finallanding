@@ -4,11 +4,6 @@ Reviewed 2026-11-16 against the current source and project plans. Agent-only wor
 ordered by priority: P1 fixes/reliability, then P2 improvements. Verification uses
 local builds and agent-driven input; investigation items are not confirmed bugs.
 
-- [ ] **P1 — Rebalance Beacon support from reproducible campaign evidence.** Inspect
-  `src/autoplay.rs` and campaign-choice rules against current survival outcomes. Add a
-  lore-consistent source of Beacon support beyond deaths/hardship, then compare all three endings
-  across the existing seed/scenario matrix.
-
 - [ ] **P2 — Measure and tune late-campaign pacing.** Record active simulation time and meaningful
   decisions through Acts IV/V with the existing autoplay tooling. Adjust authored objectives or
   durations from those measurements; avoid padding time solely with waiting.

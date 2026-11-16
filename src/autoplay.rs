@@ -298,11 +298,13 @@ fn manage_future(sim: &mut Sim) {
         .endings
         .iter()
         .map(|e| {
-            let support: f32 = projected_support(sim, &e.id).iter().map(|(_, s)| s).sum();
-            (e.id.clone(), support)
+            let ballots = projected_support(sim, &e.id);
+            let yes = ballots.iter().filter(|(_, support)| *support > 0.0).count();
+            let score: f32 = ballots.iter().map(|(_, support)| *support).sum();
+            (e.id.clone(), yes, score)
         })
-        .max_by(|a, b| a.1.total_cmp(&b.1));
-    if let Some((ending, _)) = best {
+        .max_by(|a, b| a.1.cmp(&b.1).then_with(|| a.2.total_cmp(&b.2)));
+    if let Some((ending, _, _)) = best {
         let _ = apply(sim, Command::ProposeFuture(ending));
     }
 }

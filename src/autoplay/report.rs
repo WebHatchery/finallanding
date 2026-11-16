@@ -47,6 +47,9 @@ pub struct RunSummary {
     /// All ending projections captured immediately before the autoplay vote.
     pub ending_support: Vec<EndingSupport>,
     pub proposed_ending: Option<String>,
+    pub vote_passed: Option<bool>,
+    pub deaths_at_vote: u32,
+    pub lifeboat_beacon_recovered: bool,
 }
 
 impl RunSummary {
@@ -60,6 +63,8 @@ pub fn run_campaign(setup: RunSetup, max_days: u32) -> RunSummary {
     let mut sim = Sim::new(setup.clone());
     let mut act_days = vec![1];
     let mut ending_support = None;
+    let mut deaths_at_vote = 0;
+    let mut lifeboat_beacon_recovered = false;
     let ticks_per_plan = Calendar::ticks_per_day() / PLANS_PER_DAY;
     while !sim.colony.campaign.is_over() && sim.calendar.day() <= max_days {
         if ending_support.is_none()
@@ -68,6 +73,13 @@ pub fn run_campaign(setup: RunSetup, max_days: u32) -> RunSummary {
             && sim.colony.campaign.vote.is_none()
         {
             ending_support = Some(projected_endings(&sim));
+            deaths_at_vote = sim.colony.stats.deaths;
+            lifeboat_beacon_recovered = sim
+                .colony
+                .expeditions
+                .visited_sites
+                .iter()
+                .any(|site| site == "fallen_lifeboat");
         }
         plan(&mut sim);
         sim.run_ticks(ticks_per_plan);
@@ -112,6 +124,9 @@ pub fn run_campaign(setup: RunSetup, max_days: u32) -> RunSummary {
             .vote
             .as_ref()
             .map(|vote| vote.ending.clone()),
+        vote_passed: sim.colony.campaign.vote.as_ref().map(|vote| vote.passed()),
+        deaths_at_vote,
+        lifeboat_beacon_recovered,
     }
 }
 
@@ -174,19 +189,27 @@ pub fn markdown(runs: &[RunSummary]) -> String {
             run.expeditions, run.friendships, run.average_mood,
         ));
     }
-    out.push_str("\n## Divergence vote\n\nProjected support is recorded immediately before the scripted vote. The score is the sum used to select a future; yes counts are survivors with positive individual support.\n\n");
-    out.push_str("| Site | Difficulty | Seed | Beacon (score; yes) | Rootbound (score; yes) | Ascendant (score; yes) | Proposed |\n");
-    out.push_str("| --- | --- | ---: | ---: | ---: | ---: | --- |\n");
+    out.push_str("\n## Divergence vote\n\nProjected support is recorded immediately before the scripted vote. Scores sum individual support; yes counts are survivors with positive support. Autoplay chooses the future with the most yes votes, breaking ties by score.\n\n");
+    out.push_str("| Site | Difficulty | Seed | Deaths at vote | Lifeboat beacon | Beacon (score; yes) | Rootbound (score; yes) | Ascendant (score; yes) | Proposed | Passed? |\n");
+    out.push_str("| --- | --- | ---: | ---: | --- | ---: | ---: | ---: | --- | --- |\n");
     for run in runs {
         out.push_str(&format!(
-            "| {} | {} | {} | {} | {} | {} | {} |\n",
+            "| {} | {} | {} | {} | {} | {} | {} | {} | {} | {} |\n",
             run.site,
             run.difficulty,
             run.seed,
+            run.deaths_at_vote,
+            if run.lifeboat_beacon_recovered {
+                "yes"
+            } else {
+                "no"
+            },
             ending_support_cell(run, "beacon"),
             ending_support_cell(run, "rootbound"),
             ending_support_cell(run, "ascendant"),
             run.proposed_ending.as_deref().unwrap_or("not held"),
+            run.vote_passed
+                .map_or("not held", |passed| if passed { "yes" } else { "no" }),
         ));
     }
     out.push_str("\n## Discovery\n\nEach landing draws its own native species; the colony finds them in an order set by where their territories fall. Inspired technologies are revealed by gathering those species.\n\n");
