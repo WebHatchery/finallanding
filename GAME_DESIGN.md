@@ -258,7 +258,10 @@ The research overlay draws only known technologies, packed by branch and
 tier, so the tree visibly takes a different shape each run. A strip of
 native finds lists the species in the order they were found with what has
 been gathered; inspired cards carry their species' colour, and the map tints
-each resource node by its species.
+each resource node by its species. Each registered find also has its own
+deterministic silhouette and markings: roots, fungi, shelled grazers, crystal
+clusters, carved glyph stones, and dormant machinery read by shape as well as
+colour.
 
 ## 7. Colony systems
 

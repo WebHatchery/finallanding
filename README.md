@@ -134,8 +134,9 @@ replays identically (covered by tests).
   expeditions, a scripted colony's first weeks), painted assets standing on
   their footprints, interface geometry and the 800-line source gate.
 - `.\scripts\capture_ui_smoke.ps1` — every scene at 1920×1080 (including an
-  `assets` gallery of every building, landscape feature and creature) plus the
-  busiest scenes at 1280×720, written to `docs\verification\ui_<scene>.png`.
+  `assets` gallery of every building, landscape feature and creature plus a
+  `species` gallery of every native find) and selected scenes at 1280×720,
+  written to `docs\verification\ui_<scene>.png`.
 - `.\scripts\capture_playthrough_report.ps1` — headless campaign matrix at
   `docs\verification\campaign_report.md`.
 - `docs\verification\manual_playtest.md` — the hands-on checklist.

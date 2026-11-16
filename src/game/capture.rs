@@ -121,6 +121,38 @@ fn asset_gallery(mut sim: Sim) -> Sim {
     sim
 }
 
+/// Every registered native species in a compact map grid for silhouette review.
+fn species_gallery(mut sim: Sim) -> Sim {
+    let world = &mut sim.world;
+    let structures: Vec<u32> = world.structures.iter().map(|s| s.id).collect();
+    for id in structures {
+        world.remove_structure(id);
+    }
+    let nodes: Vec<u32> = world.nodes.iter().map(|n| n.id).collect();
+    for id in nodes {
+        world.remove_node(id);
+    }
+    world.items.clear();
+    world.creatures.clear();
+    for index in 0..world.map.terrain.len() {
+        world.map.terrain[index] = Terrain::Grass;
+        world.map.explored[index] = true;
+    }
+    for (index, find) in game_data().finds.iter().enumerate() {
+        let tile = Tile::new(20 + (index % 11) as i32 * 2, 19 + (index / 11) as i32 * 4);
+        let id = world.allocate_node_id();
+        world.add_node(ResourceNode {
+            id,
+            kind: find.node,
+            tile,
+            amount: 40.0,
+            max_amount: 40.0,
+            find: Some(find.id.clone()),
+        });
+    }
+    sim
+}
+
 fn playing(game: &mut Game, sim: Sim) -> &mut PlayState {
     game.screen = Screen::Playing(Box::new(PlayState::new(sim, false)));
     match &mut game.screen {
@@ -165,6 +197,13 @@ pub fn begin_scene(game: &mut Game, scene: &str) {
             play.tracker_open = false;
             play.camera.zoom = 0.9;
             play.camera.target = crate::ui::camera::tile_center(Tile::new(32, 19));
+        }
+        "species" => {
+            let play = playing(game, species_gallery(at_hour(played_to(1), 11.0)));
+            play.speed = crate::state::play::SPEED_PAUSED;
+            play.tracker_open = false;
+            play.camera.zoom = 1.35;
+            play.camera.target = crate::ui::camera::tile_center(Tile::new(30, 21));
         }
         "colony" => {
             playing(game, at_hour(played_to(14), 10.0));
