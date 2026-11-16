@@ -1,31 +1,36 @@
-# TODO — The Final Landing
+# The Final Landing TODO
 
-Remaining agent tasks after the 2026-10 rebuild (colony of BDI survivors,
-dynamic tech tree, five-act campaign, 1920×1080 UI).
+Reviewed 2026-11-16 against the current source and project plans. Agent-only work,
+ordered by priority: P1 fixes/reliability, then P2 improvements. Verification uses
+local builds and agent-driven input; investigation items are not confirmed bugs.
 
-- [ ] **Run `.\publish.ps1` on the Windows workspace.** The rebuild was made in a
-  Linux cloud container without `rust_management` or PowerShell; native and
-  `wasm32-unknown-unknown` release builds, fmt, Clippy (`-D warnings`) and tests
-  passed there, but the shared publisher has not run.
-- [ ] **Browser touch pass.** Verify tap, drag-to-pan, the build tool and every
-  overlay in the embedded WebGL page at 1920×1080 and 1280×720, including the
-  first-run terrain bake time on slower machines.
-- [ ] **Portrait variety.** Six painted portraits are reused with hue tints;
-  larger crews repeat faces. Commission or generate more portrait art.
-- [ ] **Pinch zoom.** Touch zoom currently uses the - / + buttons; add a
-  two-finger pinch through the toolkit gesture helpers.
-- [ ] **Audio.** No music or sound effects yet.
-- [ ] **Species art.** Native species are told apart by colour only; each would
-  read better with its own drawn or painted node (tubers, fungus caps, shells,
-  crystal ores, glyph stones, the dormant engine).
-- [ ] **Ending balance.** Since survivors stopped sleeping beside predators and
-  colonies prepare for winter, the scripted colony loses almost no one, and the
-  Beacon future (which draws on hardship) no longer wins its matrix runs.
-  Rootbound and Ascendant both do. Give Beacon another source of support.
-- [ ] **Pacing.** Standard runs end at days 279–326 (≈24–28 hours before
-  pauses). Pauses bring that to the 30–40 hour target only for players who
-  stop often; consider a longer Act IV or V if playtests run short.
+- [ ] **P1 — Add accessible persisted display settings.** Extend `src/state/save.rs`,
+  `src/ui/screens.rs`, and dispatch with a visible Settings route and Fullscreen choice. Apply
+  native preferences on startup, require a browser gesture for entry, and report failed preference
+  writes.
 
-## Settings and display
+- [ ] **P1 — Add two-finger camera zoom.** Extend `src/ui/input.rs` through toolkit gestures while
+  preserving the visible +/- controls. Pinch must cancel pending taps/placement and keep the world
+  point under the gesture stable.
 
-- [ ] Add a player-accessible Settings option with a persisted Fullscreen toggle.
+- [ ] **P1 — Rebalance Beacon support from reproducible campaign evidence.** Inspect
+  `src/autoplay.rs` and campaign-choice rules against current survival outcomes. Add a
+  lore-consistent source of Beacon support beyond deaths/hardship, then compare all three endings
+  across the existing seed/scenario matrix.
+
+- [ ] **P2 — Measure and tune late-campaign pacing.** Record active simulation time and meaningful
+  decisions through Acts IV/V with the existing autoplay tooling. Adjust authored objectives or
+  durations from those measurements; avoid padding time solely with waiting.
+
+- [ ] **P2 — Expand portrait and species presentation.** Generate and integrate additional portraits
+  plus distinct resource/species shapes using the current art style and registry. Preserve
+  deterministic identity and make tubers, fungi, shells, crystals, and glyph sites distinguishable
+  without colour alone.
+
+- [ ] **P2 — Add procedural audio and volume controls.** Connect construction, discovery, danger,
+  seasons, and endings to toolkit audio, with persisted mute/volume and browser activation handling.
+
+- [ ] **P2 — Run the current checkout through local runtime verification.** Use pooled Windows/WASM
+  builds and agent-driven input for construction, overlays, drag/pinch, save recovery, and endings
+  at 1920x1080 and 1280x720. Measure first terrain-bake latency and fix reproducible input or
+  startup stalls.
