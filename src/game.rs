@@ -49,7 +49,12 @@ impl Game {
     pub fn frame(&mut self, dt: f32, pointer_enabled: bool) {
         clear_background(BLACK);
         let frame = VirtualUi::new(VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
-        let pointer = if pointer_enabled {
+        if let Screen::Playing(play) = &mut self.screen {
+            input::prepare_touch(play, &frame);
+        }
+        let touch_claimed =
+            matches!(&self.screen, Screen::Playing(play) if play.touch_frame.claimed);
+        let pointer = if pointer_enabled && !touch_claimed {
             Pointer::read(|p| frame.screen_to_ui(p))
         } else {
             Pointer::default()
@@ -81,6 +86,7 @@ impl Game {
                 );
                 if !play.sim.colony.campaign.is_over() {
                     if pointer_enabled {
+                        input::world_touch(&ui, play);
                         input::world_pointer(&mut ui, play);
                     }
                     input::keyboard(&mut ui, play, dt);

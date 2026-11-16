@@ -17,6 +17,8 @@ Check at 1920×1080 and at the 1280×720 minimum window.
 - [ ] Discovery: gather a new species and see the first-find entry; keep gathering until a technology is inspired; check the native finds strip, inspired-card colours and a resource node's inspector before and after its species is found.
 - [ ] Orchard: build a Native Orchard after Native Cultivation and confirm the inspector names the planted species.
 - [ ] Speed: pause, 1×, 2×, 3× from the top bar ★ (Space, 1, 2, 3).
+- [ ] Touch camera: drag to pan and pinch to zoom around the finger midpoint;
+  pinch cancels a pending build placement; toolbar - / + remain usable.
 
 ## Minds and relationships
 - [ ] Watch a hungry survivor whose stores are empty: the reasoning log shows a failed plan followed by another way (forage, ask a friend).

@@ -90,8 +90,9 @@ open as overlays that replace the map focus.
 
 - **Tap / click** a survivor, building, resource site or creature to inspect it;
   tap empty ground to dismiss.
-- **Drag** the map to pan; **scroll** or the toolbar **- / +** to zoom;
-  **Recenter** returns to the crash site.
+- **Drag** the map to pan; **pinch** with two fingers to zoom around their
+  midpoint; **scroll** or the toolbar **- / +** also zoom; **Recenter** returns
+  to the crash site.
 - **Build:** tap Build, pick a category and a building, then tap the map.
   Close (or Esc / right-click) disarms the tool.
 - Speed buttons **II > >> >>>** (Space, 1, 2, 3). Help (F1) and Menu (saves

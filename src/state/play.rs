@@ -8,6 +8,7 @@ use crate::ui::actions::{InspectorTab, Overlay, Selection};
 use crate::ui::camera::WorldCamera;
 use crate::world::AgentId;
 use macroquad::prelude::{Texture2D, Vec2};
+use macroquad_toolkit::input::{TouchGesture, TouchGestureFrame};
 
 pub const SPEED_PAUSED: usize = 0;
 
@@ -57,6 +58,10 @@ pub struct PlayState {
     pub toasts: Vec<Toast>,
     pub seen_entries: usize,
     pub drag: Option<Drag>,
+    pub touch_gesture: TouchGesture,
+    pub touch_frame: TouchGestureFrame,
+    pub touch_center_inside: bool,
+    pub touch_map_eligible: Option<bool>,
     pub last_autosave_day: u32,
     pub status: Option<(String, f32)>,
     pub render: RenderCache,
@@ -92,6 +97,10 @@ impl PlayState {
             toasts: Vec::new(),
             seen_entries: seen,
             drag: None,
+            touch_gesture: TouchGesture::new(),
+            touch_frame: TouchGestureFrame::default(),
+            touch_center_inside: false,
+            touch_map_eligible: None,
             last_autosave_day: day,
             status: None,
             render: RenderCache::default(),

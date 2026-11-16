@@ -6,9 +6,13 @@ use super::camera::point_center;
 use super::context::Ui;
 use super::play_screen::is_over_fixed_ui;
 use super::world_view::ghost_origin;
+use super::{camera::MAX_ZOOM, camera::MIN_ZOOM};
 use crate::state::play::{Drag, PlayState};
+use crate::ui::theme::{VIRTUAL_HEIGHT, VIRTUAL_WIDTH};
 use crate::world::Tile;
 use macroquad::prelude::*;
+use macroquad_toolkit::camera::CameraTransform;
+use macroquad_toolkit::ui::VirtualUi;
 
 const DRAG_THRESHOLD: f32 = 10.0;
 const KEY_PAN_SPEED: f32 = 900.0;
@@ -53,6 +57,51 @@ fn tap(ui: &mut Ui, play: &PlayState, screen: Vec2) {
     match pick(play, screen) {
         Some(selection) => ui.act(UiAction::Select(selection)),
         None => ui.act(UiAction::Deselect),
+    }
+}
+
+/// Capture touch intent before drawing so a recognized pan or pinch cannot
+/// release Macroquad's synthesized mouse pointer over a control.
+pub fn prepare_touch(play: &mut PlayState, frame: &VirtualUi) {
+    let mut touch = play.touch_gesture.update();
+    play.touch_center_inside = false;
+    if touch.active {
+        play.touch_center_inside = frame.screen_to_ui_checked(touch.center).is_some();
+        touch.center = frame.screen_to_ui(touch.center);
+    }
+    play.touch_frame = touch;
+}
+
+/// Apply claimed touch motion after UI blockers are known for this frame.
+pub fn world_touch(ui: &Ui, play: &mut PlayState) {
+    let touch = play.touch_frame;
+    let over_ui = is_over_fixed_ui(play, touch.center) || ui.is_over_ui(touch.center);
+    if touch.active && play.touch_map_eligible.is_none() {
+        play.touch_map_eligible = Some(play.touch_center_inside && !over_ui);
+    }
+    if touch.claimed {
+        play.drag = None;
+    }
+    if touch.active
+        && touch.claimed
+        && play.touch_map_eligible == Some(true)
+        && play.touch_center_inside
+        && !over_ui
+    {
+        let viewport = Rect::new(0.0, 0.0, VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
+        if let Ok(mut camera) = CameraTransform::new(play.camera.target, play.camera.zoom) {
+            if camera.apply_gesture(viewport, &touch, (MIN_ZOOM, MAX_ZOOM)) {
+                play.camera.target = camera.target();
+                play.camera.zoom = camera.zoom();
+                play.follow = false;
+                let map = &play.sim.world.map;
+                play.camera.clamp(map.width, map.height);
+            }
+        }
+    }
+    if !touch.active {
+        play.touch_map_eligible = None;
+        play.touch_center_inside = false;
     }
 }
 
