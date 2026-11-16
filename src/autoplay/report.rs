@@ -4,12 +4,22 @@
 use super::plan;
 use crate::colony::campaign::Outcome;
 use crate::colony::RunSetup;
+use crate::data::game_data;
+use crate::sim::vote::projected_support;
 use crate::sim::Sim;
 use crate::world::Calendar;
 
 /// Average real minutes per in-game day for the documented speed mix.
 pub const MIXED_SPEED_MINUTES_PER_DAY: f32 = 5.2;
 const PLANS_PER_DAY: u64 = 6;
+
+#[derive(Clone, Debug)]
+pub struct EndingSupport {
+    pub ending: String,
+    pub score: f32,
+    pub supporters: usize,
+    pub voters: usize,
+}
 
 #[derive(Clone, Debug)]
 pub struct RunSummary {
@@ -34,6 +44,9 @@ pub struct RunSummary {
     pub finds: Vec<String>,
     /// Inspired technologies revealed, and how many of them were researched.
     pub inspired: (usize, usize),
+    /// All ending projections captured immediately before the autoplay vote.
+    pub ending_support: Vec<EndingSupport>,
+    pub proposed_ending: Option<String>,
 }
 
 impl RunSummary {
@@ -46,8 +59,16 @@ impl RunSummary {
 pub fn run_campaign(setup: RunSetup, max_days: u32) -> RunSummary {
     let mut sim = Sim::new(setup.clone());
     let mut act_days = vec![1];
+    let mut ending_support = None;
     let ticks_per_plan = Calendar::ticks_per_day() / PLANS_PER_DAY;
     while !sim.colony.campaign.is_over() && sim.calendar.day() <= max_days {
+        if ending_support.is_none()
+            && sim.colony.campaign.act >= 4
+            && sim.world.count_built("council_hall") > 0
+            && sim.colony.campaign.vote.is_none()
+        {
+            ending_support = Some(projected_endings(&sim));
+        }
         plan(&mut sim);
         sim.run_ticks(ticks_per_plan);
         if sim.colony.campaign.act as usize > act_days.len() {
@@ -84,7 +105,31 @@ pub fn run_campaign(setup: RunSetup, max_days: u32) -> RunSummary {
             .map(|f| find_name(&f.id))
             .collect(),
         inspired: inspired_counts(&sim),
+        ending_support: ending_support.unwrap_or_default(),
+        proposed_ending: sim
+            .colony
+            .campaign
+            .vote
+            .as_ref()
+            .map(|vote| vote.ending.clone()),
     }
+}
+
+fn projected_endings(sim: &Sim) -> Vec<EndingSupport> {
+    game_data()
+        .campaign
+        .endings
+        .iter()
+        .map(|ending| {
+            let ballots = projected_support(sim, &ending.id);
+            EndingSupport {
+                ending: ending.id.clone(),
+                score: ballots.iter().map(|(_, support)| *support).sum(),
+                supporters: ballots.iter().filter(|(_, support)| *support > 0.0).count(),
+                voters: ballots.len(),
+            }
+        })
+        .collect()
 }
 
 fn find_name(id: &str) -> String {
@@ -129,6 +174,21 @@ pub fn markdown(runs: &[RunSummary]) -> String {
             run.expeditions, run.friendships, run.average_mood,
         ));
     }
+    out.push_str("\n## Divergence vote\n\nProjected support is recorded immediately before the scripted vote. The score is the sum used to select a future; yes counts are survivors with positive individual support.\n\n");
+    out.push_str("| Site | Difficulty | Seed | Beacon (score; yes) | Rootbound (score; yes) | Ascendant (score; yes) | Proposed |\n");
+    out.push_str("| --- | --- | ---: | ---: | ---: | ---: | --- |\n");
+    for run in runs {
+        out.push_str(&format!(
+            "| {} | {} | {} | {} | {} | {} | {} |\n",
+            run.site,
+            run.difficulty,
+            run.seed,
+            ending_support_cell(run, "beacon"),
+            ending_support_cell(run, "rootbound"),
+            ending_support_cell(run, "ascendant"),
+            run.proposed_ending.as_deref().unwrap_or("not held"),
+        ));
+    }
     out.push_str("\n## Discovery\n\nEach landing draws its own native species; the colony finds them in an order set by where their territories fall. Inspired technologies are revealed by gathering those species.\n\n");
     out.push_str(
         "| Site | Seed | Native species | Order found | Inspired techs revealed / researched |\n",
@@ -146,6 +206,21 @@ pub fn markdown(runs: &[RunSummary]) -> String {
         ));
     }
     out
+}
+
+fn ending_support_cell(run: &RunSummary, id: &str) -> String {
+    run.ending_support
+        .iter()
+        .find(|projection| projection.ending == id)
+        .map_or_else(
+            || "not held".to_owned(),
+            |projection| {
+                format!(
+                    "{:+.2}; {}/{}",
+                    projection.score, projection.supporters, projection.voters
+                )
+            },
+        )
 }
 
 /// The standard report matrix: every site at Standard, plus Gentle and Harsh.

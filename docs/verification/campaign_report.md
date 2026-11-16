@@ -10,6 +10,18 @@ Headless campaigns played by the scripted colony AI (`src/autoplay.rs`) through 
 | verdant_basin | gentle | 41 | 1 / 14 / 61 / 103 / 140 | 208 | 18.0 | Victory (rootbound) | 15 (15) | 1 | 0 | 57 | 85 | 44 | 11 | 55 |
 | verdant_basin | harsh | 53 | 1 / 80 / 87 / 157 / 246 | 283 | 24.5 | Victory (rootbound) | 22 (22) | 0 | 0 | 52 | 93 | 42 | 12 | 52 |
 
+## Divergence vote
+
+Projected support is recorded immediately before the scripted vote. The score is the sum used to select a future; yes counts are survivors with positive individual support.
+
+| Site | Difficulty | Seed | Beacon (score; yes) | Rootbound (score; yes) | Ascendant (score; yes) | Proposed |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| verdant_basin | standard | 11 | -0.72; 7/18 | +1.84; 15/18 | -1.12; 6/18 | rootbound |
+| frost_shelf | standard | 23 | -1.46; 1/10 | +0.05; 5/10 | +1.41; 6/10 | ascendant |
+| ashen_steppe | standard | 37 | -0.15; 4/16 | -0.29; 7/16 | +0.44; 10/16 | ascendant |
+| verdant_basin | gentle | 41 | -0.52; 4/12 | +0.89; 5/12 | -0.37; 6/12 | rootbound |
+| verdant_basin | harsh | 53 | -0.33; 7/16 | +0.43; 11/16 | -0.10; 7/16 | rootbound |
+
 ## Discovery
 
 Each landing draws its own native species; the colony finds them in an order set by where their territories fall. Inspired technologies are revealed by gathering those species.
