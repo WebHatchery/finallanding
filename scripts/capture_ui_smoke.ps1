@@ -20,7 +20,7 @@ $normal = @(
     "research", "colonists", "relations", "expeditions", "chronicle", "colony_overlay",
     "council", "results"
 )
-$minimum = @("settings_min", "colony_min", "mind_min", "research_min")
+$minimum = @("settings_min", "colony_min", "colonists_min", "mind_min", "research_min")
 
 & $toolkitCapture -GameDir $repoRoot -Prefix TFL -Scenes $normal -Frames $Frames `
     -WindowWidth 1920 -WindowHeight 1080 -OutputDir "docs\verification" -Release -SkipBuild:$SkipBuild

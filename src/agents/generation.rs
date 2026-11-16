@@ -4,7 +4,9 @@ use super::beliefs::Beliefs;
 use super::body::{Health, Mind, Needs};
 use super::intention::DecisionLog;
 use super::personality::{Personality, Skills};
-use super::{Activity, Agent, AgentStats, AmbitionState, Backstory, LifeState};
+use super::{
+    Activity, Agent, AgentStats, AmbitionState, Backstory, LifeState, PORTRAIT_ARCHETYPES,
+};
 use crate::data::people::AmbitionKind;
 use crate::data::{game_data, Skill, SKILL_COUNT};
 use crate::world::{AgentId, Point, Tile};
@@ -158,7 +160,7 @@ pub fn create_survivor(arrival: &Arrival, rng: &mut SeededRng) -> Agent {
     agent.skills = roll_skills(rng, role_skill);
     agent.ambition = roll_ambition(rng);
     agent.age_years = rng.range_f32(21.0, 62.0).floor();
-    agent.portrait = rng.below(6) as u8;
+    agent.portrait = rng.below(PORTRAIT_ARCHETYPES) as u8;
     agent.hue = rng.range_f32(-25.0, 25.0);
     agent.backstory = Backstory {
         origin: pick(rng, &names.origins).to_owned(),

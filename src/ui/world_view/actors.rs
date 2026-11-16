@@ -1,6 +1,6 @@
 //! Drawing survivors and fauna in world space.
 
-use crate::agents::{Activity, Agent};
+use crate::agents::{Activity, Agent, PORTRAIT_ARCHETYPES};
 use crate::data::CreatureKind;
 use crate::ui::camera::{point_center, tile_center, tile_size};
 use crate::ui::theme::*;
@@ -8,14 +8,34 @@ use crate::world::{Creature, CreatureMood, World};
 use macroquad::prelude::*;
 use macroquad_toolkit::colors::{darken, shift_hue, with_alpha};
 
-/// Base jacket colours for the six portrait archetypes.
-const JACKETS: [Color; 6] = [
+/// Base jacket colours for each portrait archetype.
+const JACKETS: [Color; PORTRAIT_ARCHETYPES] = [
     Color::new(0.62, 0.38, 0.22, 1.0),
     Color::new(0.78, 0.74, 0.66, 1.0),
     Color::new(0.36, 0.48, 0.3, 1.0),
     Color::new(0.5, 0.36, 0.3, 1.0),
     Color::new(0.38, 0.45, 0.36, 1.0),
     Color::new(0.34, 0.36, 0.42, 1.0),
+    Color::new(0.42, 0.5, 0.54, 1.0),
+    Color::new(0.47, 0.39, 0.32, 1.0),
+    Color::new(0.34, 0.4, 0.52, 1.0),
+    Color::new(0.5, 0.43, 0.34, 1.0),
+    Color::new(0.46, 0.37, 0.27, 1.0),
+    Color::new(0.37, 0.43, 0.35, 1.0),
+];
+const SKIN_TONES: [Color; PORTRAIT_ARCHETYPES] = [
+    Color::new(0.78, 0.56, 0.42, 1.0),
+    Color::new(0.67, 0.45, 0.35, 1.0),
+    Color::new(0.79, 0.62, 0.48, 1.0),
+    Color::new(0.32, 0.2, 0.15, 1.0),
+    Color::new(0.71, 0.52, 0.39, 1.0),
+    Color::new(0.76, 0.57, 0.44, 1.0),
+    Color::new(0.62, 0.4, 0.29, 1.0),
+    Color::new(0.27, 0.17, 0.13, 1.0),
+    Color::new(0.65, 0.43, 0.31, 1.0),
+    Color::new(0.68, 0.49, 0.36, 1.0),
+    Color::new(0.61, 0.39, 0.28, 1.0),
+    Color::new(0.75, 0.59, 0.46, 1.0),
 ];
 
 pub fn agent_color(agent: &Agent) -> Color {
@@ -143,12 +163,12 @@ pub fn draw_agent(agent: &Agent, world: &World, time: f32, selected: bool) {
         radius * 0.4,
         with_alpha(macroquad_toolkit::colors::lighten(body, 0.12), alpha),
     );
-    let skin = Color::new(0.85, 0.66, 0.52, alpha);
+    let skin = SKIN_TONES[agent.portrait as usize % SKIN_TONES.len()];
     draw_circle(
         center.x,
         top - radius * 1.05,
         radius * 0.55,
-        darken(skin, (agent.portrait % 3) as f32 * 0.12),
+        with_alpha(skin, alpha),
     );
     if let Some((resource, _)) = agent.carrying {
         draw_rectangle(

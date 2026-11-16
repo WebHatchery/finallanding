@@ -28,6 +28,9 @@ use personality::{Personality, Skills};
 use serde::{Deserialize, Serialize};
 use std::collections::VecDeque;
 
+/// Distinct portrait archetypes available to generated survivors.
+pub const PORTRAIT_ARCHETYPES: usize = 12;
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum LifeState {
     Present,

@@ -1,11 +1,13 @@
 //! Painted art embedded in the binary: the crash-site backdrop, survivor
 //! portraits and the building atlas.
 
+use crate::agents::PORTRAIT_ARCHETYPES;
 use macroquad::prelude::*;
 use macroquad_toolkit::colors::shift_hue;
 
 const PORTRAIT_COLUMNS: f32 = 3.0;
 const PORTRAIT_ROWS: f32 = 2.0;
+const PORTRAITS_PER_ATLAS: usize = 6;
 /// Painted buildings in the atlas, one per equal-width column.
 pub const BUILDING_SPRITES: usize = 5;
 /// Pixels at least this opaque count as part of a painted sprite.
@@ -21,6 +23,7 @@ pub const BUILDING_ATLAS_PNG: &[u8] = include_bytes!("../../assets/art/building_
 pub struct Art {
     pub backdrop: Texture2D,
     pub portraits: Texture2D,
+    pub additional_portraits: [Texture2D; PORTRAIT_ARCHETYPES - PORTRAITS_PER_ATLAS],
     pub buildings: Texture2D,
     /// The opaque bounds of each painted building in the atlas.
     pub building_frames: Vec<Rect>,
@@ -93,6 +96,14 @@ impl Art {
         Self {
             backdrop: texture(include_bytes!("../../assets/art/crash_site_backdrop.png")),
             portraits: texture(include_bytes!("../../assets/art/survivor_portraits.png")),
+            additional_portraits: [
+                texture(include_bytes!("../../assets/art/survivor_portrait_06.png")),
+                texture(include_bytes!("../../assets/art/survivor_portrait_07.png")),
+                texture(include_bytes!("../../assets/art/survivor_portrait_08.png")),
+                texture(include_bytes!("../../assets/art/survivor_portrait_09.png")),
+                texture(include_bytes!("../../assets/art/survivor_portrait_10.png")),
+                texture(include_bytes!("../../assets/art/survivor_portrait_11.png")),
+            ],
             buildings,
             building_frames,
         }
@@ -100,10 +111,21 @@ impl Art {
 
     /// A survivor portrait, tinted by their hue so repeated faces differ.
     pub fn draw_portrait(&self, index: u8, hue: f32, rect: Rect) {
-        let width = self.portraits.width() / PORTRAIT_COLUMNS;
-        let height = self.portraits.height() / PORTRAIT_ROWS;
-        let column = (index as f32 % PORTRAIT_COLUMNS).floor();
-        let row = ((index as f32 / PORTRAIT_COLUMNS).floor() % PORTRAIT_ROWS).floor();
+        let index = index as usize % PORTRAIT_ARCHETYPES;
+        let (texture, frame, columns, rows) = if index < PORTRAITS_PER_ATLAS {
+            (&self.portraits, index, PORTRAIT_COLUMNS, PORTRAIT_ROWS)
+        } else {
+            (
+                &self.additional_portraits[index - PORTRAITS_PER_ATLAS],
+                0,
+                1.0,
+                1.0,
+            )
+        };
+        let width = texture.width() / columns;
+        let height = texture.height() / rows;
+        let column = (frame as f32 % columns).floor();
+        let row = ((frame as f32 / columns).floor() % rows).floor();
         let inset = width * 0.12;
         let source = Rect::new(
             column * width + inset,
@@ -120,7 +142,7 @@ impl Art {
             Color::new(0.08, 0.09, 0.1, 1.0),
         );
         draw_texture_ex(
-            &self.portraits,
+            texture,
             rect.x,
             rect.y,
             tint,
