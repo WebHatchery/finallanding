@@ -75,12 +75,18 @@ in the intended day band.
 ### Verified pacing
 
 `docs/verification/campaign_report.md` records the scripted colony AI playing
-every landing site and difficulty. All runs reach a victory; Standard runs end
-between days 279 and 326 (≈24–28 hours at the speed mix above, before
-pauses), Gentle around day 210 and Harsh near day 285. Act IV opens between
-days 95 and 157 depending on the site. The report's Discovery table shows
-each run's native species and the order they were found. A human player who
-pauses to plan and read will take longer than the script, which never stops.
+every landing site and difficulty. All five representative runs reach a
+victory between days 202 and 326 (≈17.5–28.3 hours at the speed mix above,
+before pauses). The three Standard runs end on days 245, 281, and 326, averaging
+284 days (≈24.6 hours). Across the matrix, Act IV opens between days 95 and
+157; it lasts 39–91 active days, and Act V lasts 40–113. Standard Act IV and V
+together span 150–204 active days. The report also counts state changes in
+blueprints, research focus, expeditions, policies, and the council vote; its
+five runs show ongoing decisions throughout both acts. These measurements do
+not justify adding a calendar wait to the ending. The report's Discovery table
+shows each run's native species and the order they were found. A human player
+who pauses to plan and read will take longer than the script, which never
+stops.
 
 ### Replayability
 
