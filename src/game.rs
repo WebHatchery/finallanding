@@ -1,5 +1,6 @@
 //! The game shell: screens, the frame loop, autosave and capture scenes.
 
+mod audio;
 mod capture;
 mod dispatch;
 
@@ -13,6 +14,7 @@ use crate::ui::context::Ui;
 use crate::ui::theme::{VIRTUAL_HEIGHT, VIRTUAL_WIDTH};
 use crate::ui::tracker::toast_seconds;
 use crate::ui::{input, play_screen, screens};
+use audio::AudioDirector;
 use macroquad::prelude::*;
 use macroquad_toolkit::ui::{Pointer, VirtualUi};
 
@@ -22,6 +24,7 @@ pub struct Game {
     pub preferences: Preferences,
     pub preference_message: Option<String>,
     pub quit_requested: bool,
+    audio: AudioDirector,
 }
 
 impl Game {
@@ -41,7 +44,13 @@ impl Game {
             preferences,
             preference_message: None,
             quit_requested: false,
+            audio: AudioDirector::new(),
         }
+    }
+
+    pub async fn load_audio(&mut self) {
+        self.audio.load().await;
+        self.audio.apply_preferences(&self.preferences);
     }
 
     /// One frame: draw the current screen, apply what the player asked for,
@@ -72,6 +81,7 @@ impl Game {
                 &self.art,
                 title,
                 self.preferences.fullscreen,
+                &self.preferences,
                 self.preference_message.as_deref(),
             ),
             Screen::Setup(setup) => screens::draw_setup(&mut ui, &self.art, setup),
@@ -82,6 +92,7 @@ impl Game {
                     play,
                     &frame,
                     self.preferences.fullscreen,
+                    &self.preferences,
                     self.preference_message.as_deref(),
                 );
                 if !play.sim.colony.campaign.is_over() {
@@ -97,8 +108,10 @@ impl Game {
         for action in ui.take_actions() {
             dispatch::apply(self, action);
         }
+        self.audio.apply_preferences(&self.preferences);
         if let Screen::Playing(play) = &mut self.screen {
             play.advance(dt);
+            self.audio.sync_simulation(&play.sim);
             follow_selection(play);
             collect_toasts(play);
             autosave(play);

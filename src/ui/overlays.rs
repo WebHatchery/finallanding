@@ -66,6 +66,7 @@ pub fn draw(
     play: &PlayState,
     overlay: Overlay,
     fullscreen: bool,
+    preferences: &crate::state::save::Preferences,
     preference_message: Option<&str>,
 ) {
     let data = game_data();
@@ -128,7 +129,13 @@ pub fn draw(
         }
         Overlay::Settings => {
             let content = frame(ui, data.label("settings"), data.label("display_settings"));
-            super::screens::draw_settings_content(ui, fullscreen, preference_message, content);
+            super::screens::draw_settings_content(
+                ui,
+                fullscreen,
+                preferences,
+                preference_message,
+                content,
+            );
         }
     }
 }

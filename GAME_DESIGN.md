@@ -291,7 +291,8 @@ window (scale 0.67). Touch targets are at least 48 virtual pixels.
 
 | Phase | Current decision | Dominant focus | Primary action | Supporting information | Deferred information |
 | --- | --- | --- | --- | --- | --- |
-| Title | Start, continue or configure a run | Crash-site art and the menu | New Colony / Continue | Save summary | Settings, achievements |
+| Title | Start, continue or configure a run | Crash-site art and the menu | New Colony / Continue | Save summary | Settings |
+| Settings | Set display, master/effects volume or mute | Settings controls | Choose display mode or audio level | Saved values and browser fullscreen note | — |
 | New colony | Choose site, difficulty and seed | Site cards | Land | Site description and modifiers | Crew details until landing |
 | Observation | Which pressure to address next | The colony map | Open a tool or select something | Resources, date, act objectives, active alerts | Roster, tech tree, relations, chronicle |
 | Placement | Does this building fit here? | Ghost footprint on the map | Place / Cancel | Cost, requirements and blocking reason | Other categories |
@@ -302,6 +303,11 @@ window (scale 0.67). Touch targets are at least 48 virtual pixels.
 | Chronicle | What happened and why | Daily entry list | Read and filter | Category filters | Older years via paging |
 | Divergence vote | Which future to propose | Three ending cards | Propose | Projected support per survivor | Capstone details |
 | Results | Review the ending | Epilogue | New Colony / Menu | Per-survivor fates | — |
+
+Short procedural cues mark construction, discovery, major danger, season
+changes and campaign endings. The settings screen saves master/effects volume
+and mute in the existing preferences; the browser backend unlocks audio on the
+player's first input.
 
 Layout at 1920×1080: a 56 px top bar (date, resources, speed, menu) and a
 76 px bottom toolbar frame the world. The act tracker and alerts sit in the

@@ -45,7 +45,11 @@ async fn main() {
         return;
     }
     let mut game = Game::new();
-    if let Some(configs) = capture::CaptureConfig::all_from_env("TFL") {
+    let captures = capture::CaptureConfig::all_from_env("TFL");
+    if captures.is_none() {
+        game.load_audio().await;
+    }
+    if let Some(configs) = captures {
         for mut config in configs {
             config.frames = capture::env_u32("TFL_CAPTURE_FRAMES", 12).max(1);
             finallanding::game::begin_capture_scene(&mut game, &config.scene);

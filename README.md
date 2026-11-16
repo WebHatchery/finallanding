@@ -39,6 +39,9 @@ design behind the survivors.
   36-card event deck and three endings.
 - **Persistence:** daily autosave through the toolkit (native files or browser
   storage); Continue resumes the run.
+- **Procedural audio:** short toolkit-synthesized cues mark construction,
+  discovery, major danger, season changes and endings. Settings saves master and
+  effects volume plus mute; browsers unlock playback on the first input.
 
 ## Quick start
 
@@ -65,7 +68,7 @@ visible control and keyboard shortcuts are only supplements.
 | Phase | Current decision | Dominant focus | Primary action | Supporting information | Deferred information |
 | --- | --- | --- | --- | --- | --- |
 | Title | Start, continue, change display or quit | Crash-site art and the menu | New Colony / Continue | Save presence | Settings details |
-| Settings | Choose windowed or fullscreen display | Fullscreen choice | Choose display mode | Current choice and browser gesture note | — |
+| Settings | Set display, master/effects volume or mute | The settings controls | Choose display mode or audio level | Current values and browser fullscreen note | — |
 | New colony | Choose site, difficulty and seed | Site cards | Land | Climate, plentiful and scarce resources, storms, ruins | Crew until landing |
 | Observation | Which pressure to address next | The colony map | Open a tool or tap something | Resources, date, weather, act objectives, alerts | Roster, tech tree, relations, chronicle |
 | Placement | Does this building fit here? | Ghost footprint | Tap to place / Close | Cost and blocking reason at the pointer | Other categories |
@@ -81,10 +84,10 @@ Layout at 1920×1080: a 56 px top bar (date, weather, resources, power,
 population, mood, speed, help, menu) and a 76 px toolbar (Build, Colony,
 Research, People, Relations, Expeditions, Chronicle, Council; zoom,
 recenter and Settings) frame the map. Title and colony controls open the same
-display choice; closing it returns to the previous view. The act tracker and
-alerts sit at the upper left;
-the inspector opens at the right only while something is selected; tools
-open as overlays that replace the map focus.
+display and audio preferences; closing settings returns to the previous view.
+The act tracker and alerts sit at the upper left; the inspector opens at the
+right only while something is selected; tools open as overlays that replace
+the map focus.
 
 ## Controls
 
@@ -97,8 +100,9 @@ open as overlays that replace the map focus.
   Close (or Esc / right-click) disarms the tool.
 - Speed buttons **II > >> >>>** (Space, 1, 2, 3). Help (F1) and Menu (saves
   and returns to the title) sit at the top right.
-- Settings is available on the title and colony toolbars. Fullscreen applies
-  immediately and persists; browser fullscreen is entered from the player's tap.
+- Settings is available on the title and colony toolbars. Fullscreen and audio
+  preferences persist; browser fullscreen and audio playback use the player's
+  first gesture.
 - Keyboard supplements: WASD / arrows pan, Q / E zoom, B build, C colony,
   R research, P people, L relations, X expeditions, J chronicle, Esc cancel.
 
@@ -117,8 +121,8 @@ open as overlays that replace the map focus.
 - `src/sim/` — the tick: perception, inbox, cognition, step execution,
   movement, social outcomes, environment, fauna, director, expeditions,
   campaign and the Divergence vote. `sim::commands` is the player's only lever.
-- `src/state/`, `src/game.rs` — screens, play state, action dispatch, autosave
-  and capture scenes.
+- `src/state/`, `src/game.rs`, `src/game/audio.rs` — screens, play state, action
+  dispatch, autosave, generated audio cues and capture scenes.
 - `src/ui/` — immediate-mode UI on the toolkit's `VirtualUi` and `Pointer`;
   UI code returns `UiAction`s and never mutates the simulation.
 - `src/autoplay.rs` — a scripted colony AI that plays through the same

@@ -26,10 +26,11 @@ pub fn draw_title(
     art: &Art,
     title: &TitleState,
     fullscreen: bool,
+    preferences: &crate::state::save::Preferences,
     preference_message: Option<&str>,
 ) {
     if title.settings_open {
-        draw_title_settings(ui, art, fullscreen, preference_message);
+        draw_title_settings(ui, art, fullscreen, preferences, preference_message);
         return;
     }
     let data = game_data();
@@ -104,7 +105,13 @@ pub fn draw_title(
     );
 }
 
-fn draw_title_settings(ui: &mut Ui, art: &Art, fullscreen: bool, preference_message: Option<&str>) {
+fn draw_title_settings(
+    ui: &mut Ui,
+    art: &Art,
+    fullscreen: bool,
+    preferences: &crate::state::save::Preferences,
+    preference_message: Option<&str>,
+) {
     backdrop(art, 0.76);
     let rect = Rect::new(520.0, 300.0, 880.0, 480.0);
     panel_solid(rect);
@@ -118,6 +125,7 @@ fn draw_title_settings(ui: &mut Ui, art: &Art, fullscreen: bool, preference_mess
     draw_settings_content(
         ui,
         fullscreen,
+        preferences,
         preference_message,
         Rect::new(rect.x + 32.0, rect.y + 96.0, rect.w - 64.0, rect.h - 150.0),
     );
@@ -133,6 +141,7 @@ fn draw_title_settings(ui: &mut Ui, art: &Art, fullscreen: bool, preference_mess
 pub fn draw_settings_content(
     ui: &mut Ui,
     fullscreen: bool,
+    preferences: &crate::state::save::Preferences,
     preference_message: Option<&str>,
     content: Rect,
 ) {
@@ -181,16 +190,100 @@ pub fn draw_settings_content(
         TEXT_SMALL,
         TEXT_DIM,
     );
+    label(
+        data.label("audio_settings"),
+        content.x,
+        content.y + 148.0,
+        TEXT_LARGE,
+        ACCENT,
+    );
+    ui.action_button(
+        Rect::new(
+            content.x + content.w - 200.0,
+            content.y + 136.0,
+            200.0,
+            48.0,
+        ),
+        data.label(if preferences.audio_muted {
+            "audio_enable"
+        } else {
+            "audio_mute"
+        }),
+        if preferences.audio_muted {
+            Tone::Selected
+        } else {
+            Tone::Quiet
+        },
+        true,
+        UiAction::ToggleAudioMute,
+    );
+    draw_volume_row(
+        ui,
+        content,
+        content.y + 198.0,
+        data.label("audio_master"),
+        preferences.master_volume,
+        crate::ui::actions::AudioVolume::Master,
+    );
+    draw_volume_row(
+        ui,
+        content,
+        content.y + 254.0,
+        data.label("audio_effects"),
+        preferences.effects_volume,
+        crate::ui::actions::AudioVolume::Effects,
+    );
     if let Some(message) = preference_message {
         label_fit(
             message,
             content.x,
-            content.y + 160.0,
+            content.y + 312.0,
             content.w,
             TEXT_SMALL,
             WARN,
         );
     }
+}
+
+fn draw_volume_row(
+    ui: &mut Ui,
+    content: Rect,
+    y: f32,
+    label_text: &str,
+    volume: f32,
+    kind: crate::ui::actions::AudioVolume,
+) {
+    label(label_text, content.x, y + 12.0, TEXT_BODY, TEXT);
+    let button_y = y;
+    let button_h = 48.0;
+    let start = content.x + content.w - 296.0;
+    ui.action_button(
+        Rect::new(start, button_y, 64.0, button_h),
+        "−",
+        Tone::Normal,
+        volume > 0.0,
+        UiAction::AdjustAudioVolume {
+            volume: kind,
+            direction: -1,
+        },
+    );
+    label_centered(
+        &format!("{:.0}%", volume * 100.0),
+        start + 64.0 + 76.0 * 0.5,
+        button_y + 13.0,
+        TEXT_BODY,
+        TEXT,
+    );
+    ui.action_button(
+        Rect::new(start + 64.0 + 76.0 + 12.0, button_y, 64.0, button_h),
+        "+",
+        Tone::Normal,
+        volume < 1.0,
+        UiAction::AdjustAudioVolume {
+            volume: kind,
+            direction: 1,
+        },
+    );
 }
 
 /// What a site has plenty of, what it lacks, and how wild its weather is.

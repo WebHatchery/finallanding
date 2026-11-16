@@ -8,6 +8,7 @@ use crate::sim::Sim;
 use crate::state::play::{PlayState, SPEED_PAUSED};
 use crate::state::save;
 use crate::state::{Screen, SetupState, TitleState};
+use crate::ui::actions::AudioVolume;
 use crate::ui::actions::UiAction;
 use crate::ui::camera::{tile_center, WorldCamera};
 use crate::ui::theme::{VIRTUAL_HEIGHT, VIRTUAL_WIDTH};
@@ -27,6 +28,7 @@ fn to_title(game: &mut Game, message: Option<String>) {
 
 fn start_play(game: &mut Game, sim: Sim) {
     let tutorial = !game.preferences.tutorial_done;
+    game.audio.begin_run(&sim);
     game.screen = Screen::Playing(Box::new(PlayState::new(sim, tutorial)));
 }
 
@@ -94,6 +96,32 @@ fn menu_action(game: &mut Game, action: &UiAction) -> bool {
                 Err(error) => {
                     let message =
                         format!("Fullscreen changed but could not save preferences: {error}");
+                    eprintln!("{message}");
+                    Some(message)
+                }
+            };
+        }
+        UiAction::AdjustAudioVolume { volume, direction } => {
+            let current = match volume {
+                AudioVolume::Master => &mut game.preferences.master_volume,
+                AudioVolume::Effects => &mut game.preferences.effects_volume,
+            };
+            *current = (*current + f32::from(*direction) * 0.1).clamp(0.0, 1.0);
+            game.preference_message = match save::save_preferences(&game.preferences) {
+                Ok(()) => None,
+                Err(error) => {
+                    let message = format!("Audio changed but could not save preferences: {error}");
+                    eprintln!("{message}");
+                    Some(message)
+                }
+            };
+        }
+        UiAction::ToggleAudioMute => {
+            game.preferences.audio_muted = !game.preferences.audio_muted;
+            game.preference_message = match save::save_preferences(&game.preferences) {
+                Ok(()) => None,
+                Err(error) => {
+                    let message = format!("Audio changed but could not save preferences: {error}");
                     eprintln!("{message}");
                     Some(message)
                 }

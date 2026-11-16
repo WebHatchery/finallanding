@@ -34,6 +34,12 @@ pub enum InspectorTab {
     Life,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AudioVolume {
+    Master,
+    Effects,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum UiAction {
     OpenNewColony,
@@ -47,6 +53,8 @@ pub enum UiAction {
     OpenSettings,
     CloseSettings,
     SetFullscreen(bool),
+    AdjustAudioVolume { volume: AudioVolume, direction: i8 },
+    ToggleAudioMute,
     SetSpeed(usize),
     TogglePause,
     Open(Overlay),

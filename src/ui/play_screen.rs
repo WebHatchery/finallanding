@@ -30,6 +30,7 @@ pub fn draw(
     play: &mut PlayState,
     frame: &VirtualUi,
     fullscreen: bool,
+    preferences: &crate::state::save::Preferences,
     preference_message: Option<&str>,
 ) {
     let pointer = ui.pointer.position;
@@ -37,7 +38,15 @@ pub fn draw(
     world_view::draw(play, art, frame, world_pointer);
     let play: &PlayState = play;
     if let Some(overlay) = play.overlay {
-        overlays::draw(ui, art, play, overlay, fullscreen, preference_message);
+        overlays::draw(
+            ui,
+            art,
+            play,
+            overlay,
+            fullscreen,
+            preferences,
+            preference_message,
+        );
     } else {
         tracker::draw_tracker(ui, play);
         tracker::draw_toasts(ui, play);

@@ -17,13 +17,30 @@ struct SaveFile {
     sim: Sim,
 }
 
-#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Preferences {
     pub tutorial_done: bool,
     pub runs_completed: u32,
     pub endings_seen: Vec<String>,
     pub fullscreen: bool,
+    pub master_volume: f32,
+    pub effects_volume: f32,
+    pub audio_muted: bool,
+}
+
+impl Default for Preferences {
+    fn default() -> Self {
+        Self {
+            tutorial_done: false,
+            runs_completed: 0,
+            endings_seen: Vec::new(),
+            fullscreen: false,
+            master_volume: 0.8,
+            effects_volume: 0.85,
+            audio_muted: false,
+        }
+    }
 }
 
 pub fn has_save() -> bool {

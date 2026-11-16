@@ -1,11 +1,8 @@
 # The Final Landing TODO
 
-Reviewed 2026-11-16 against the current source and project plans. Agent-only work,
+Reviewed 2026-11-17 against the current source and project plans. Agent-only work,
 ordered by priority: P1 fixes/reliability, then P2 improvements. Verification uses
 local builds and agent-driven input; investigation items are not confirmed bugs.
-
-- [ ] **P2 — Add procedural audio and volume controls.** Connect construction, discovery, danger,
-  seasons, and endings to toolkit audio, with persisted mute/volume and browser activation handling.
 
 - [ ] **P2 — Run the current checkout through local runtime verification.** Use pooled Windows/WASM
   builds and agent-driven input for construction, overlays, drag/pinch, save recovery, and endings
