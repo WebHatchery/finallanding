@@ -10,6 +10,18 @@ Headless campaigns played by the scripted colony AI (`src/autoplay.rs`) through 
 | verdant_basin | gentle | 41 | 1 / 14 / 61 / 103 / 142 | 202 | 17.5 | Victory (beacon) | 12 (12) | 1 | 0 | 54 | 91 | 40 | 3 | 48 |
 | verdant_basin | harsh | 53 | 1 / 80 / 87 / 157 / 202 | 242 | 21.0 | Victory (beacon) | 26 (26) | 0 | 2 | 47 | 85 | 31 | 19 | 43 |
 
+## Late-campaign activity
+
+Durations are active simulation days with mixed-speed hours estimated at the documented 5.2 minutes per day. Decision counts list new blueprints / research-focus changes / expedition calls / policy changes / votes; repeated no-op plans are excluded.
+
+| Site | Difficulty | Seed | Act IV active time | Act IV decisions | Act V active time | Act V decisions |
+| --- | --- | ---: | --- | ---: | --- | ---: |
+| verdant_basin | standard | 11 | 74 days (6.4 h) | 7 / 11 / 17 / 19 / 1 | 84 days (7.3 h) | 14 / 19 / 22 / 0 / 0 |
+| frost_shelf | standard | 23 | 91 days (7.9 h) | 6 / 11 / 20 / 5 / 1 | 113 days (9.8 h) | 12 / 20 / 30 / 10 / 0 |
+| ashen_steppe | standard | 37 | 85 days (7.4 h) | 6 / 13 / 19 / 5 / 1 | 65 days (5.6 h) | 15 / 16 / 17 / 5 / 0 |
+| verdant_basin | gentle | 41 | 39 days (3.4 h) | 2 / 4 / 14 / 0 / 1 | 60 days (5.2 h) | 7 / 14 / 24 / 2 / 0 |
+| verdant_basin | harsh | 53 | 45 days (3.9 h) | 7 / 4 / 9 / 13 / 1 | 40 days (3.5 h) | 10 / 8 / 8 / 6 / 0 |
+
 ## Divergence vote
 
 Projected support is recorded immediately before the scripted vote. Scores sum individual support; yes counts are survivors with positive support. Autoplay chooses the future with the most yes votes, breaking ties by score.

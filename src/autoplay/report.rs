@@ -8,6 +8,7 @@ use crate::data::game_data;
 use crate::sim::vote::projected_support;
 use crate::sim::Sim;
 use crate::world::Calendar;
+use std::collections::BTreeMap;
 
 /// Average real minutes per in-game day for the documented speed mix.
 pub const MIXED_SPEED_MINUTES_PER_DAY: f32 = 5.2;
@@ -19,6 +20,24 @@ pub struct EndingSupport {
     pub score: f32,
     pub supporters: usize,
     pub voters: usize,
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+pub struct DecisionCounts {
+    pub blueprints: usize,
+    pub research_focus_changes: usize,
+    pub expedition_calls: usize,
+    pub policy_changes: usize,
+    pub votes: usize,
+}
+
+#[derive(Clone, Debug, Default)]
+struct DecisionSnapshot {
+    blueprints: usize,
+    research_focus: Option<String>,
+    expedition_call: Option<String>,
+    policies: BTreeMap<String, String>,
+    vote_held: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -50,6 +69,8 @@ pub struct RunSummary {
     pub vote_passed: Option<bool>,
     pub deaths_at_vote: u32,
     pub lifeboat_beacon_recovered: bool,
+    /// State-changing autoplay choices; index 0 is Act IV, index 1 is Act V.
+    pub late_decisions: [DecisionCounts; 2],
 }
 
 impl RunSummary {
@@ -65,6 +86,7 @@ pub fn run_campaign(setup: RunSetup, max_days: u32) -> RunSummary {
     let mut ending_support = None;
     let mut deaths_at_vote = 0;
     let mut lifeboat_beacon_recovered = false;
+    let mut late_decisions = [DecisionCounts::default(); 2];
     let ticks_per_plan = Calendar::ticks_per_day() / PLANS_PER_DAY;
     while !sim.colony.campaign.is_over() && sim.calendar.day() <= max_days {
         if ending_support.is_none()
@@ -81,7 +103,15 @@ pub fn run_campaign(setup: RunSetup, max_days: u32) -> RunSummary {
                 .iter()
                 .any(|site| site == "fallen_lifeboat");
         }
+        let act = sim.colony.campaign.act;
+        let before = (4..=5)
+            .contains(&act)
+            .then(|| DecisionSnapshot::capture(&sim));
         plan(&mut sim);
+        if let Some(before) = before {
+            let after = DecisionSnapshot::capture(&sim);
+            record_decisions(act, &before, &after, &mut late_decisions);
+        }
         sim.run_ticks(ticks_per_plan);
         if sim.colony.campaign.act as usize > act_days.len() {
             act_days.push(sim.calendar.day());
@@ -127,7 +157,44 @@ pub fn run_campaign(setup: RunSetup, max_days: u32) -> RunSummary {
         vote_passed: sim.colony.campaign.vote.as_ref().map(|vote| vote.passed()),
         deaths_at_vote,
         lifeboat_beacon_recovered,
+        late_decisions,
     }
+}
+
+impl DecisionSnapshot {
+    fn capture(sim: &Sim) -> Self {
+        Self {
+            blueprints: sim.world.structures.len(),
+            research_focus: sim.colony.research.focus.clone(),
+            expedition_call: sim
+                .colony
+                .expeditions
+                .call
+                .as_ref()
+                .map(|call| call.site.clone()),
+            policies: sim.colony.policies.clone(),
+            vote_held: sim.colony.campaign.vote.is_some(),
+        }
+    }
+}
+
+fn record_decisions(
+    act: u8,
+    before: &DecisionSnapshot,
+    after: &DecisionSnapshot,
+    decisions: &mut [DecisionCounts; 2],
+) {
+    let counts = &mut decisions[act as usize - 4];
+    counts.blueprints += after.blueprints.saturating_sub(before.blueprints);
+    counts.research_focus_changes += usize::from(before.research_focus != after.research_focus);
+    counts.expedition_calls +=
+        usize::from(before.expedition_call.is_none() && after.expedition_call.is_some());
+    counts.policy_changes += after
+        .policies
+        .iter()
+        .filter(|(policy, option)| before.policies.get(*policy) != Some(*option))
+        .count();
+    counts.votes += usize::from(!before.vote_held && after.vote_held);
 }
 
 fn projected_endings(sim: &Sim) -> Vec<EndingSupport> {
@@ -189,6 +256,21 @@ pub fn markdown(runs: &[RunSummary]) -> String {
             run.expeditions, run.friendships, run.average_mood,
         ));
     }
+    out.push_str("\n## Late-campaign activity\n\nDurations are active simulation days with mixed-speed hours estimated at the documented 5.2 minutes per day. Decision counts list new blueprints / research-focus changes / expedition calls / policy changes / votes; repeated no-op plans are excluded.\n\n");
+    out.push_str("| Site | Difficulty | Seed | Act IV active time | Act IV decisions | Act V active time | Act V decisions |\n");
+    out.push_str("| --- | --- | ---: | --- | ---: | --- | ---: |\n");
+    for run in runs {
+        out.push_str(&format!(
+            "| {} | {} | {} | {} | {} | {} | {} |\n",
+            run.site,
+            run.difficulty,
+            run.seed,
+            act_duration_cell(run, 3),
+            decision_cell(run.late_decisions[0]),
+            act_duration_cell(run, 4),
+            decision_cell(run.late_decisions[1]),
+        ));
+    }
     out.push_str("\n## Divergence vote\n\nProjected support is recorded immediately before the scripted vote. Scores sum individual support; yes counts are survivors with positive support. Autoplay chooses the future with the most yes votes, breaking ties by score.\n\n");
     out.push_str("| Site | Difficulty | Seed | Deaths at vote | Lifeboat beacon | Beacon (score; yes) | Rootbound (score; yes) | Ascendant (score; yes) | Proposed | Passed? |\n");
     out.push_str("| --- | --- | ---: | ---: | --- | ---: | ---: | ---: | --- | --- |\n");
@@ -229,6 +311,33 @@ pub fn markdown(runs: &[RunSummary]) -> String {
         ));
     }
     out
+}
+
+fn act_duration_cell(run: &RunSummary, act_index: usize) -> String {
+    let Some(start) = run.act_days.get(act_index) else {
+        return "not reached".to_owned();
+    };
+    let end = run
+        .act_days
+        .get(act_index + 1)
+        .copied()
+        .unwrap_or(run.final_day);
+    let days = end.saturating_sub(*start);
+    format!(
+        "{days} days ({:.1} h)",
+        days as f32 * MIXED_SPEED_MINUTES_PER_DAY / 60.0
+    )
+}
+
+fn decision_cell(counts: DecisionCounts) -> String {
+    format!(
+        "{} / {} / {} / {} / {}",
+        counts.blueprints,
+        counts.research_focus_changes,
+        counts.expedition_calls,
+        counts.policy_changes,
+        counts.votes
+    )
 }
 
 fn ending_support_cell(run: &RunSummary, id: &str) -> String {
