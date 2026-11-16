@@ -9,6 +9,7 @@ use play::PlayState;
 pub struct TitleState {
     pub has_save: bool,
     pub message: Option<String>,
+    pub settings_open: bool,
 }
 
 #[derive(Clone, Debug)]

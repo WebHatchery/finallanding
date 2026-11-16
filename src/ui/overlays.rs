@@ -60,7 +60,14 @@ fn frame(ui: &mut Ui, title: &str, subtitle: &str) -> Rect {
     Rect::new(rect.x + 24.0, rect.y + 86.0, rect.w - 48.0, rect.h - 102.0)
 }
 
-pub fn draw(ui: &mut Ui, art: &Art, play: &PlayState, overlay: Overlay) {
+pub fn draw(
+    ui: &mut Ui,
+    art: &Art,
+    play: &PlayState,
+    overlay: Overlay,
+    fullscreen: bool,
+    preference_message: Option<&str>,
+) {
     let data = game_data();
     match overlay {
         Overlay::Colony => {
@@ -118,6 +125,10 @@ pub fn draw(ui: &mut Ui, art: &Art, play: &PlayState, overlay: Overlay) {
         Overlay::Help => {
             let content = frame(ui, data.label("help"), data.label("help_subtitle"));
             help::draw(ui, play, content);
+        }
+        Overlay::Settings => {
+            let content = frame(ui, data.label("settings"), data.label("display_settings"));
+            super::screens::draw_settings_content(ui, fullscreen, preference_message, content);
         }
     }
 }

@@ -235,4 +235,11 @@ pub fn draw_toolbar(ui: &mut Ui, play: &PlayState) {
         true,
         UiAction::Recenter,
     );
+    ui.action_button(
+        Rect::new(VIRTUAL_WIDTH - 166.0, zoom_y, 150.0, 52.0),
+        data.label("settings"),
+        Tone::Quiet,
+        true,
+        UiAction::OpenSettings,
+    );
 }

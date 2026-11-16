@@ -20,18 +20,26 @@ pub struct Game {
     pub screen: Screen,
     pub art: Art,
     pub preferences: Preferences,
+    pub preference_message: Option<String>,
     pub quit_requested: bool,
 }
 
 impl Game {
     pub fn new() -> Self {
+        let preferences = save::load_preferences();
+        #[cfg(not(target_arch = "wasm32"))]
+        if std::env::var_os("TFL_CAPTURE_MANIFEST").is_none() {
+            set_fullscreen(preferences.fullscreen);
+        }
         Self {
             screen: Screen::Title(TitleState {
                 has_save: save::has_save(),
                 message: None,
+                settings_open: false,
             }),
             art: Art::load(),
-            preferences: save::load_preferences(),
+            preferences,
+            preference_message: None,
             quit_requested: false,
         }
     }
@@ -54,10 +62,23 @@ impl Game {
         let mut ui = Ui::new(pointer, wheel, get_time() as f32);
         frame.begin();
         match &mut self.screen {
-            Screen::Title(title) => screens::draw_title(&mut ui, &self.art, title),
+            Screen::Title(title) => screens::draw_title(
+                &mut ui,
+                &self.art,
+                title,
+                self.preferences.fullscreen,
+                self.preference_message.as_deref(),
+            ),
             Screen::Setup(setup) => screens::draw_setup(&mut ui, &self.art, setup),
             Screen::Playing(play) => {
-                play_screen::draw(&mut ui, &self.art, play, &frame);
+                play_screen::draw(
+                    &mut ui,
+                    &self.art,
+                    play,
+                    &frame,
+                    self.preferences.fullscreen,
+                    self.preference_message.as_deref(),
+                );
                 if !play.sim.colony.campaign.is_over() {
                     if pointer_enabled {
                         input::world_pointer(&mut ui, play);

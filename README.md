@@ -64,7 +64,8 @@ visible control and keyboard shortcuts are only supplements.
 
 | Phase | Current decision | Dominant focus | Primary action | Supporting information | Deferred information |
 | --- | --- | --- | --- | --- | --- |
-| Title | Start, continue or quit | Crash-site art and the menu | New Colony / Continue | Save presence | Settings |
+| Title | Start, continue, change display or quit | Crash-site art and the menu | New Colony / Continue | Save presence | Settings details |
+| Settings | Choose windowed or fullscreen display | Fullscreen choice | Choose display mode | Current choice and browser gesture note | — |
 | New colony | Choose site, difficulty and seed | Site cards | Land | Climate, plentiful and scarce resources, storms, ruins | Crew until landing |
 | Observation | Which pressure to address next | The colony map | Open a tool or tap something | Resources, date, weather, act objectives, alerts | Roster, tech tree, relations, chronicle |
 | Placement | Does this building fit here? | Ghost footprint | Tap to place / Close | Cost and blocking reason at the pointer | Other categories |
@@ -78,8 +79,10 @@ visible control and keyboard shortcuts are only supplements.
 
 Layout at 1920×1080: a 56 px top bar (date, weather, resources, power,
 population, mood, speed, help, menu) and a 76 px toolbar (Build, Colony,
-Research, People, Relations, Expeditions, Chronicle, Council; zoom and
-recenter) frame the map. The act tracker and alerts sit at the upper left;
+Research, People, Relations, Expeditions, Chronicle, Council; zoom,
+recenter and Settings) frame the map. Title and colony controls open the same
+display choice; closing it returns to the previous view. The act tracker and
+alerts sit at the upper left;
 the inspector opens at the right only while something is selected; tools
 open as overlays that replace the map focus.
 
@@ -93,6 +96,8 @@ open as overlays that replace the map focus.
   Close (or Esc / right-click) disarms the tool.
 - Speed buttons **II > >> >>>** (Space, 1, 2, 3). Help (F1) and Menu (saves
   and returns to the title) sit at the top right.
+- Settings is available on the title and colony toolbars. Fullscreen applies
+  immediately and persists; browser fullscreen is entered from the player's tap.
 - Keyboard supplements: WASD / arrows pan, Q / E zoom, B build, C colony,
   R research, P people, L relations, X expeditions, J chronicle, Esc cancel.
 

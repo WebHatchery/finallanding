@@ -21,7 +21,17 @@ fn backdrop(art: &Art, darkness: f32) {
     );
 }
 
-pub fn draw_title(ui: &mut Ui, art: &Art, title: &TitleState) {
+pub fn draw_title(
+    ui: &mut Ui,
+    art: &Art,
+    title: &TitleState,
+    fullscreen: bool,
+    preference_message: Option<&str>,
+) {
+    if title.settings_open {
+        draw_title_settings(ui, art, fullscreen, preference_message);
+        return;
+    }
     let data = game_data();
     backdrop(art, 0.35);
     draw_rectangle(
@@ -65,6 +75,14 @@ pub fn draw_title(ui: &mut Ui, art: &Art, title: &TitleState) {
         UiAction::OpenNewColony,
     );
     y += 80.0;
+    ui.action_button(
+        Rect::new(110.0, y, 420.0, 56.0),
+        data.label("settings"),
+        Tone::Quiet,
+        true,
+        UiAction::OpenSettings,
+    );
+    y += 72.0;
     if cfg!(not(target_arch = "wasm32")) {
         ui.action_button(
             Rect::new(110.0, y, 420.0, 56.0),
@@ -84,6 +102,95 @@ pub fn draw_title(ui: &mut Ui, art: &Art, title: &TitleState) {
         TEXT_SMALL,
         TEXT_FAINT,
     );
+}
+
+fn draw_title_settings(ui: &mut Ui, art: &Art, fullscreen: bool, preference_message: Option<&str>) {
+    backdrop(art, 0.76);
+    let rect = Rect::new(520.0, 300.0, 880.0, 480.0);
+    panel_solid(rect);
+    label(
+        game_data().label("settings"),
+        rect.x + 32.0,
+        rect.y + 28.0,
+        TEXT_HEADING,
+        TEXT,
+    );
+    draw_settings_content(
+        ui,
+        fullscreen,
+        preference_message,
+        Rect::new(rect.x + 32.0, rect.y + 96.0, rect.w - 64.0, rect.h - 150.0),
+    );
+    ui.action_button(
+        Rect::new(rect.x + rect.w - 190.0, rect.y + rect.h - 76.0, 158.0, 52.0),
+        game_data().label("close"),
+        Tone::Quiet,
+        true,
+        UiAction::CloseSettings,
+    );
+}
+
+pub fn draw_settings_content(
+    ui: &mut Ui,
+    fullscreen: bool,
+    preference_message: Option<&str>,
+    content: Rect,
+) {
+    let data = game_data();
+    label(
+        data.label("display_settings"),
+        content.x,
+        content.y,
+        TEXT_LARGE,
+        ACCENT,
+    );
+    label(
+        data.label("display_mode"),
+        content.x,
+        content.y + 58.0,
+        TEXT_BODY,
+        TEXT,
+    );
+    ui.action_button(
+        Rect::new(content.x + 340.0, content.y + 42.0, 200.0, 52.0),
+        data.label("windowed"),
+        if !fullscreen {
+            Tone::Selected
+        } else {
+            Tone::Normal
+        },
+        true,
+        UiAction::SetFullscreen(false),
+    );
+    ui.action_button(
+        Rect::new(content.x + 552.0, content.y + 42.0, 200.0, 52.0),
+        data.label("fullscreen"),
+        if fullscreen {
+            Tone::Selected
+        } else {
+            Tone::Normal
+        },
+        true,
+        UiAction::SetFullscreen(true),
+    );
+    label_fit(
+        data.label("fullscreen_gesture_note"),
+        content.x,
+        content.y + 112.0,
+        content.w,
+        TEXT_SMALL,
+        TEXT_DIM,
+    );
+    if let Some(message) = preference_message {
+        label_fit(
+            message,
+            content.x,
+            content.y + 160.0,
+            content.w,
+            TEXT_SMALL,
+            WARN,
+        );
+    }
 }
 
 /// What a site has plenty of, what it lacks, and how wild its weather is.

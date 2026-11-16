@@ -4,11 +4,6 @@ Reviewed 2026-11-16 against the current source and project plans. Agent-only wor
 ordered by priority: P1 fixes/reliability, then P2 improvements. Verification uses
 local builds and agent-driven input; investigation items are not confirmed bugs.
 
-- [ ] **P1 — Add accessible persisted display settings.** Extend `src/state/save.rs`,
-  `src/ui/screens.rs`, and dispatch with a visible Settings route and Fullscreen choice. Apply
-  native preferences on startup, require a browser gesture for entry, and report failed preference
-  writes.
-
 - [ ] **P1 — Add two-finger camera zoom.** Extend `src/ui/input.rs` through toolkit gestures while
   preserving the visible +/- controls. Pinch must cancel pending taps/placement and keep the world
   point under the gesture stable.

@@ -24,13 +24,20 @@ pub fn is_over_fixed_ui(play: &PlayState, point: Vec2) -> bool {
     matches!(play.selection, Some(Selection::Agent(_))) && inspector_rect().contains(point)
 }
 
-pub fn draw(ui: &mut Ui, art: &Art, play: &mut PlayState, frame: &VirtualUi) {
+pub fn draw(
+    ui: &mut Ui,
+    art: &Art,
+    play: &mut PlayState,
+    frame: &VirtualUi,
+    fullscreen: bool,
+    preference_message: Option<&str>,
+) {
     let pointer = ui.pointer.position;
     let world_pointer = (!is_over_fixed_ui(play, pointer)).then_some(pointer);
     world_view::draw(play, art, frame, world_pointer);
     let play: &PlayState = play;
     if let Some(overlay) = play.overlay {
-        overlays::draw(ui, art, play, overlay);
+        overlays::draw(ui, art, play, overlay, fullscreen, preference_message);
     } else {
         tracker::draw_tracker(ui, play);
         tracker::draw_toasts(ui, play);

@@ -138,6 +138,14 @@ pub fn begin_scene(game: &mut Game, scene: &str) {
             game.screen = Screen::Title(TitleState {
                 has_save: true,
                 message: None,
+                settings_open: false,
+            })
+        }
+        "settings" => {
+            game.screen = Screen::Title(TitleState {
+                has_save: false,
+                message: None,
+                settings_open: true,
             })
         }
         "setup" => {

@@ -15,6 +15,7 @@ pub enum Overlay {
     Chronicle,
     Council,
     Help,
+    Settings,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -43,6 +44,9 @@ pub enum UiAction {
     SetupDifficulty(String),
     RerollSeed,
     Quit,
+    OpenSettings,
+    CloseSettings,
+    SetFullscreen(bool),
     SetSpeed(usize),
     TogglePause,
     Open(Overlay),

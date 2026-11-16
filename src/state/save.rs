@@ -18,10 +18,12 @@ struct SaveFile {
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(default)]
 pub struct Preferences {
     pub tutorial_done: bool,
     pub runs_completed: u32,
     pub endings_seen: Vec<String>,
+    pub fullscreen: bool,
 }
 
 pub fn has_save() -> bool {
@@ -57,8 +59,6 @@ pub fn load_preferences() -> Preferences {
     load_json_key(GAME, PREFERENCES).unwrap_or_default()
 }
 
-pub fn save_preferences(preferences: &Preferences) {
-    if let Err(error) = save_json_key(GAME, PREFERENCES, preferences) {
-        eprintln!("could not save preferences: {error}");
-    }
+pub fn save_preferences(preferences: &Preferences) -> Result<(), String> {
+    save_json_key(GAME, PREFERENCES, preferences)
 }

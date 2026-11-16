@@ -5,6 +5,9 @@ mouse only first, then repeat the starred steps with the keyboard shortcuts.
 Check at 1920×1080 and at the 1280×720 minimum window.
 
 ## First hour
+- [ ] Title Settings opens from a visible button; Windowed and Fullscreen
+  choices apply and persist; Close returns to the title. On browsers, enter
+  fullscreen from its tap.
 - [ ] Title → New Colony: pick each landing site and difficulty; New seed changes the seed; Land starts the run.
 - [ ] The five-step tutorial names visible controls; Skip and Begin both dismiss it and it does not return on Continue.
 - [ ] Tap a survivor: the Mind tab shows a goal with its reason, a plan with the current step, a reasoning log and beliefs. Close and tapping empty ground both dismiss it.

@@ -11,7 +11,7 @@ use crate::state::{Screen, SetupState, TitleState};
 use crate::ui::actions::UiAction;
 use crate::ui::camera::{tile_center, WorldCamera};
 use crate::ui::theme::{VIRTUAL_HEIGHT, VIRTUAL_WIDTH};
-use macroquad::prelude::vec2;
+use macroquad::prelude::{set_fullscreen, vec2};
 
 fn fresh_seed() -> u64 {
     (macroquad::miniquad::date::now() * 1000.0) as u64 % 1_000_000 + 1
@@ -21,6 +21,7 @@ fn to_title(game: &mut Game, message: Option<String>) {
     game.screen = Screen::Title(TitleState {
         has_save: save::has_save(),
         message,
+        settings_open: false,
     });
 }
 
@@ -75,6 +76,29 @@ fn menu_action(game: &mut Game, action: &UiAction) -> bool {
             }
         }
         UiAction::Quit => game.quit_requested = true,
+        UiAction::OpenSettings => match &mut game.screen {
+            Screen::Title(title) => title.settings_open = true,
+            Screen::Playing(play) => play.overlay = Some(crate::ui::actions::Overlay::Settings),
+            Screen::Setup(_) => {}
+        },
+        UiAction::CloseSettings => match &mut game.screen {
+            Screen::Title(title) => title.settings_open = false,
+            Screen::Playing(play) => play.overlay = None,
+            Screen::Setup(_) => {}
+        },
+        UiAction::SetFullscreen(fullscreen) => {
+            game.preferences.fullscreen = *fullscreen;
+            set_fullscreen(*fullscreen);
+            game.preference_message = match save::save_preferences(&game.preferences) {
+                Ok(()) => None,
+                Err(error) => {
+                    let message =
+                        format!("Fullscreen changed but could not save preferences: {error}");
+                    eprintln!("{message}");
+                    Some(message)
+                }
+            };
+        }
         UiAction::SaveAndExit => {
             if let Screen::Playing(play) = &game.screen {
                 if let Err(error) = save::save(&play.sim) {
@@ -102,7 +126,9 @@ fn record_finished_run(game: &mut Game) {
             game.preferences.endings_seen.push(ending.clone());
         }
     }
-    save::save_preferences(&game.preferences);
+    if let Err(error) = save::save_preferences(&game.preferences) {
+        eprintln!("could not save completed-run preferences: {error}");
+    }
     save::delete();
 }
 
@@ -223,7 +249,9 @@ fn play_action(
 fn finish_tutorial(preferences: &mut crate::state::save::Preferences) {
     if !preferences.tutorial_done {
         preferences.tutorial_done = true;
-        save::save_preferences(preferences);
+        if let Err(error) = save::save_preferences(preferences) {
+            eprintln!("could not save tutorial preference: {error}");
+        }
     }
 }
 
