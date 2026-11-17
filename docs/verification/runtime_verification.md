@@ -20,4 +20,9 @@ The current pooled release executable was run at 1920×1080 and 1280×720. The o
 
 ## Input evidence and limits
 
-The CUA driver moved the pointer across the map during drag attempts, but the camera did not visibly move. It exposes a drag action without a sustained mouse hold, so this does not establish whether the game's mouse-pan path works. It has no multi-touch API, so a live two-finger pinch could not be delivered. The existing recognizer and transform tests passed, but they do not replace an end-to-end touch-device check. No gameplay input defect or startup stall was confirmed; no input-path code was changed.
+The CUA driver can move the pointer but cannot sustain a mouse hold or send two contacts. To exercise the app's touch route, `TFL_INTERACTIVE_GESTURE=pan` or `pinch` feeds deterministic contact frames through the existing recognizer, UI eligibility check, `CameraTransform`, and live render loop. This bypasses only the platform's `touches()` event acquisition.
+
+- Pan visibly moved the map at both sizes. At 1920×1080 the UI scale was 0.982 and the 120×60 screen delta became 122.1×61.1 virtual units. At 1280×720 the UI scale was 0.667 and the same screen delta became 180×90 virtual units, preserving the same on-screen movement.
+- The first 1280×720 probe exposed an under-pan: its unconverted 120×60 delta moved the camera by the same world distance as at 1920×1080. `prepare_touch_frame` now converts both the touch centroid and its pan delta through `VirtualUi::screen_to_ui`.
+- Pinch visibly zoomed from 1.30× to 1.95× at both sizes while keeping the centroid fixed. The results fit within the map view.
+- No reproducible startup stall or further input defect was found. The first terrain texture bake measured 572.3 ms; the earlier Land-to-first-map observations were about 3 seconds.

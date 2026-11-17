@@ -12,6 +12,7 @@ use crate::ui::theme::{VIRTUAL_HEIGHT, VIRTUAL_WIDTH};
 use crate::world::Tile;
 use macroquad::prelude::*;
 use macroquad_toolkit::camera::CameraTransform;
+use macroquad_toolkit::input::gestures::{GestureTouch, TouchGestureFrame};
 use macroquad_toolkit::ui::VirtualUi;
 
 const DRAG_THRESHOLD: f32 = 10.0;
@@ -63,11 +64,45 @@ fn tap(ui: &mut Ui, play: &PlayState, screen: Vec2) {
 /// Capture touch intent before drawing so a recognized pan or pinch cannot
 /// release Macroquad's synthesized mouse pointer over a control.
 pub fn prepare_touch(play: &mut PlayState, frame: &VirtualUi) {
-    let mut touch = play.touch_gesture.update();
+    let touch = play.touch_gesture.update();
+    prepare_touch_frame(play, frame, touch);
+}
+
+/// Exercise the normal touch-camera route with one deterministic gesture.
+pub fn prepare_touch_probe(play: &mut PlayState, frame: &VirtualUi, pinch: bool) {
+    let center = vec2(screen_width() * 0.5, screen_height() * 0.5);
+    let touch = if pinch {
+        let start = [
+            GestureTouch::new(1, center - vec2(40.0, 0.0), TouchPhase::Started),
+            GestureTouch::new(2, center + vec2(40.0, 0.0), TouchPhase::Started),
+        ];
+        play.touch_gesture.update_with(&start);
+        let moved = [
+            GestureTouch::new(1, center - vec2(60.0, 0.0), TouchPhase::Moved),
+            GestureTouch::new(2, center + vec2(60.0, 0.0), TouchPhase::Moved),
+        ];
+        play.touch_gesture.update_with(&moved)
+    } else {
+        let start = [GestureTouch::new(1, center, TouchPhase::Started)];
+        play.touch_gesture.update_with(&start);
+        let moved = [GestureTouch::new(
+            1,
+            center + vec2(120.0, 60.0),
+            TouchPhase::Moved,
+        )];
+        play.touch_gesture.update_with(&moved)
+    };
+    prepare_touch_frame(play, frame, touch);
+}
+
+fn prepare_touch_frame(play: &mut PlayState, frame: &VirtualUi, mut touch: TouchGestureFrame) {
     play.touch_center_inside = false;
     if touch.active {
         play.touch_center_inside = frame.screen_to_ui_checked(touch.center).is_some();
-        touch.center = frame.screen_to_ui(touch.center);
+        let screen_center = touch.center;
+        let ui_center = frame.screen_to_ui(screen_center);
+        touch.pan = frame.screen_to_ui(screen_center + touch.pan) - ui_center;
+        touch.center = ui_center;
     }
     play.touch_frame = touch;
 }

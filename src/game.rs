@@ -18,6 +18,12 @@ use audio::AudioDirector;
 use macroquad::prelude::*;
 use macroquad_toolkit::ui::{Pointer, VirtualUi};
 
+#[derive(Clone, Copy)]
+enum InteractiveGesture {
+    Pan,
+    Pinch,
+}
+
 pub struct Game {
     pub screen: Screen,
     pub art: Art,
@@ -25,10 +31,17 @@ pub struct Game {
     pub preference_message: Option<String>,
     pub quit_requested: bool,
     audio: AudioDirector,
+    interactive_gesture: Option<InteractiveGesture>,
 }
 
 impl Game {
     pub fn new() -> Self {
+        let interactive_gesture =
+            match macroquad_toolkit::capture::env_string("TFL_INTERACTIVE_GESTURE").as_deref() {
+                Some("pan") => Some(InteractiveGesture::Pan),
+                Some("pinch") => Some(InteractiveGesture::Pinch),
+                _ => None,
+            };
         let preferences = save::load_preferences();
         #[cfg(not(target_arch = "wasm32"))]
         if std::env::var_os("TFL_CAPTURE_MANIFEST").is_none() {
@@ -45,6 +58,7 @@ impl Game {
             preference_message: None,
             quit_requested: false,
             audio: AudioDirector::new(),
+            interactive_gesture,
         }
     }
 
@@ -58,8 +72,25 @@ impl Game {
     pub fn frame(&mut self, dt: f32, pointer_enabled: bool) {
         clear_background(BLACK);
         let frame = VirtualUi::new(VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
+        let mut probe_camera_before = None;
         if let Screen::Playing(play) = &mut self.screen {
-            input::prepare_touch(play, &frame);
+            if pointer_enabled {
+                match self.interactive_gesture.take() {
+                    Some(InteractiveGesture::Pan) => {
+                        eprintln!("TFL interactive gesture probe: pan");
+                        probe_camera_before = Some((play.camera.target, play.camera.zoom));
+                        input::prepare_touch_probe(play, &frame, false);
+                    }
+                    Some(InteractiveGesture::Pinch) => {
+                        eprintln!("TFL interactive gesture probe: pinch");
+                        probe_camera_before = Some((play.camera.target, play.camera.zoom));
+                        input::prepare_touch_probe(play, &frame, true);
+                    }
+                    None => input::prepare_touch(play, &frame),
+                }
+            } else {
+                input::prepare_touch(play, &frame);
+            }
         }
         let touch_claimed =
             matches!(&self.screen, Screen::Playing(play) if play.touch_frame.claimed);
@@ -98,6 +129,16 @@ impl Game {
                 if !play.sim.colony.campaign.is_over() {
                     if pointer_enabled {
                         input::world_touch(&ui, play);
+                        if let Some((target, zoom)) = probe_camera_before {
+                            eprintln!(
+                                "TFL gesture camera: target {target:?} -> {:?}, zoom {zoom:.3} -> {:.3}, eligible={:?}, ui_scale={:.3}, frame={:?}",
+                                play.camera.target,
+                                play.camera.zoom,
+                                play.touch_map_eligible,
+                                frame.scale,
+                                play.touch_frame
+                            );
+                        }
                         input::world_pointer(&mut ui, play);
                     }
                     input::keyboard(&mut ui, play, dt);
