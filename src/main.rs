@@ -48,6 +48,9 @@ async fn main() {
     let captures = capture::CaptureConfig::all_from_env("TFL");
     if captures.is_none() {
         game.load_audio().await;
+        if let Some(scene) = capture::env_string("TFL_INTERACTIVE_SCENE") {
+            finallanding::game::begin_capture_scene(&mut game, &scene);
+        }
     }
     if let Some(configs) = captures {
         for mut config in configs {

@@ -23,10 +23,16 @@ const FOG_REFRESH_TICKS: u64 = 20;
 
 fn refresh_cache(play: &mut PlayState) {
     if play.render.terrain.is_none() {
-        play.render.terrain = Some(terrain::bake_terrain(
-            &play.sim.world,
-            play.sim.colony.setup.seed,
-        ));
+        let report_bake = macroquad_toolkit::capture::env_bool("TFL_REPORT_TERRAIN_BAKE", false);
+        let started = report_bake.then(get_time);
+        let terrain = terrain::bake_terrain(&play.sim.world, play.sim.colony.setup.seed);
+        if let Some(started) = started {
+            eprintln!(
+                "TFL first terrain bake: {:.1} ms",
+                (get_time() - started) * 1_000.0
+            );
+        }
+        play.render.terrain = Some(terrain);
     }
     let tick = play.sim.calendar.tick;
     if play.render.fog.is_none()
