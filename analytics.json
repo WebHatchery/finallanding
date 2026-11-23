@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "endpoint": "https://webhatchery.au/game_analytics/api/v1/events",
+  "game": "finallanding",
+  "write_key": "hs-02cbdb391105aafc9eec2000d0878e85735a28f97d21631a"
+}

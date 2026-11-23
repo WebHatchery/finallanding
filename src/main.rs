@@ -61,8 +61,18 @@ async fn main() {
         }
         return;
     }
+    let mut analytics = macroquad_toolkit::analytics::GameAnalytics::start(
+        include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/analytics.json")),
+        env!("CARGO_PKG_VERSION"),
+        capture::env_string("TFL_INTERACTIVE_SCENE").is_none()
+            && capture::env_string("TFL_INTERACTIVE_GESTURE").is_none(),
+        option_env!("WEBHATCHERY_ANALYTICS_SOURCE"),
+    )
+    .await;
+
     loop {
         game.frame(get_frame_time(), true);
+        analytics.update(matches!(&game.screen, finallanding::state::Screen::Playing(state) if !state.is_paused()));
         if game.quit_requested {
             break;
         }
