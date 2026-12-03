@@ -3,7 +3,6 @@
 use crate::colony::chronicle::Category;
 use crate::data::Season;
 use crate::sim::Sim;
-use crate::state::save::Preferences;
 use macroquad_toolkit::audio::{AudioGroup, SoundManager};
 use macroquad_toolkit::settings::GameSettings;
 use macroquad_toolkit::synth::{render_wav, SynthConfig, Voice, Wave};
@@ -102,17 +101,9 @@ impl AudioDirector {
         }
     }
 
-    pub fn apply_preferences(&mut self, preferences: &Preferences) {
-        let settings = GameSettings {
-            master_volume: if preferences.audio_muted {
-                0.0
-            } else {
-                preferences.master_volume
-            },
-            sfx_volume: preferences.effects_volume,
-            ..GameSettings::default()
-        };
-        self.sounds.apply_settings(&settings, true);
+    /// Apply the shared settings page's volume sliders.
+    pub fn apply_settings(&mut self, settings: &GameSettings) {
+        self.sounds.apply_settings(settings, true);
     }
 
     /// Establish the run's baseline so loading an old chronicle never replays it.

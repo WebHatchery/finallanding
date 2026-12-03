@@ -15,7 +15,6 @@ pub enum Overlay {
     Chronicle,
     Council,
     Help,
-    Settings,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -34,12 +33,6 @@ pub enum InspectorTab {
     Life,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum AudioVolume {
-    Master,
-    Effects,
-}
-
 #[derive(Clone, Debug, PartialEq)]
 pub enum UiAction {
     OpenNewColony,
@@ -51,10 +44,7 @@ pub enum UiAction {
     RerollSeed,
     Quit,
     OpenSettings,
-    CloseSettings,
-    SetFullscreen(bool),
-    AdjustAudioVolume { volume: AudioVolume, direction: i8 },
-    ToggleAudioMute,
+    OpenMenu,
     SetSpeed(usize),
     TogglePause,
     Open(Overlay),

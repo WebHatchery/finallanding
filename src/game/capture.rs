@@ -165,20 +165,20 @@ fn playing(game: &mut Game, sim: Sim) -> &mut PlayState {
 /// supported window size, so they get their own stable file names.
 pub fn begin_scene(game: &mut Game, scene: &str) {
     let scene = scene.strip_suffix("_min").unwrap_or(scene);
+    macroquad_toolkit::menu::close();
     match scene {
         "title" => {
             game.screen = Screen::Title(TitleState {
                 has_save: true,
                 message: None,
-                settings_open: false,
             })
         }
         "settings" => {
             game.screen = Screen::Title(TitleState {
                 has_save: false,
                 message: None,
-                settings_open: true,
-            })
+            });
+            macroquad_toolkit::menu::open_settings();
         }
         "setup" => {
             game.screen = Screen::Setup(SetupState {

@@ -8,11 +8,10 @@ use crate::sim::Sim;
 use crate::state::play::{PlayState, SPEED_PAUSED};
 use crate::state::save;
 use crate::state::{Screen, SetupState, TitleState};
-use crate::ui::actions::AudioVolume;
 use crate::ui::actions::UiAction;
 use crate::ui::camera::{tile_center, WorldCamera};
 use crate::ui::theme::{VIRTUAL_HEIGHT, VIRTUAL_WIDTH};
-use macroquad::prelude::{set_fullscreen, vec2};
+use macroquad::prelude::vec2;
 
 fn fresh_seed() -> u64 {
     (macroquad::miniquad::date::now() * 1000.0) as u64 % 1_000_000 + 1
@@ -22,7 +21,6 @@ fn to_title(game: &mut Game, message: Option<String>) {
     game.screen = Screen::Title(TitleState {
         has_save: save::has_save(),
         message,
-        settings_open: false,
     });
 }
 
@@ -77,56 +75,16 @@ fn menu_action(game: &mut Game, action: &UiAction) -> bool {
                 setup.seed = fresh_seed();
             }
         }
-        UiAction::Quit => game.quit_requested = true,
-        UiAction::OpenSettings => match &mut game.screen {
-            Screen::Title(title) => title.settings_open = true,
-            Screen::Playing(play) => play.overlay = Some(crate::ui::actions::Overlay::Settings),
-            Screen::Setup(_) => {}
-        },
-        UiAction::CloseSettings => match &mut game.screen {
-            Screen::Title(title) => title.settings_open = false,
-            Screen::Playing(play) => play.overlay = None,
-            Screen::Setup(_) => {}
-        },
-        UiAction::SetFullscreen(fullscreen) => {
-            game.preferences.fullscreen = *fullscreen;
-            set_fullscreen(*fullscreen);
-            game.preference_message = match save::save_preferences(&game.preferences) {
-                Ok(()) => None,
-                Err(error) => {
-                    let message =
-                        format!("Fullscreen changed but could not save preferences: {error}");
-                    eprintln!("{message}");
-                    Some(message)
+        UiAction::Quit => {
+            if let Screen::Playing(play) = &game.screen {
+                if let Err(error) = save::save(&play.sim) {
+                    eprintln!("save failed: {error}");
                 }
-            };
+            }
+            macroquad_toolkit::menu::quit_game();
         }
-        UiAction::AdjustAudioVolume { volume, direction } => {
-            let current = match volume {
-                AudioVolume::Master => &mut game.preferences.master_volume,
-                AudioVolume::Effects => &mut game.preferences.effects_volume,
-            };
-            *current = (*current + f32::from(*direction) * 0.1).clamp(0.0, 1.0);
-            game.preference_message = match save::save_preferences(&game.preferences) {
-                Ok(()) => None,
-                Err(error) => {
-                    let message = format!("Audio changed but could not save preferences: {error}");
-                    eprintln!("{message}");
-                    Some(message)
-                }
-            };
-        }
-        UiAction::ToggleAudioMute => {
-            game.preferences.audio_muted = !game.preferences.audio_muted;
-            game.preference_message = match save::save_preferences(&game.preferences) {
-                Ok(()) => None,
-                Err(error) => {
-                    let message = format!("Audio changed but could not save preferences: {error}");
-                    eprintln!("{message}");
-                    Some(message)
-                }
-            };
-        }
+        UiAction::OpenSettings => macroquad_toolkit::menu::open_settings(),
+        UiAction::OpenMenu => macroquad_toolkit::menu::open(),
         UiAction::SaveAndExit => {
             if let Screen::Playing(play) = &game.screen {
                 if let Err(error) = save::save(&play.sim) {

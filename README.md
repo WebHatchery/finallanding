@@ -40,8 +40,8 @@ design behind the survivors.
 - **Persistence:** daily autosave through the toolkit (native files or browser
   storage); Continue resumes the run.
 - **Procedural audio:** short toolkit-synthesized cues mark construction,
-  discovery, major danger, season changes and endings. Settings saves master and
-  effects volume plus mute; browsers unlock playback on the first input.
+  discovery, major danger, season changes and endings. The shared settings page
+  saves master and effects volume; browsers unlock playback on the first input.
 
 ## Quick start
 
@@ -68,7 +68,7 @@ visible control and keyboard shortcuts are only supplements.
 | Phase | Current decision | Dominant focus | Primary action | Supporting information | Deferred information |
 | --- | --- | --- | --- | --- | --- |
 | Title | Start, continue, change display or quit | Crash-site art and the menu | New Colony / Continue | Save presence | Settings details |
-| Settings | Set display, master/effects volume or mute | The settings controls | Choose display mode or audio level | Current values and browser fullscreen note | — |
+| Settings | Set volume or fullscreen | The shared toolkit settings page | Adjust a row, then Apply | Current values | — |
 | New colony | Choose site, difficulty and seed | Site cards | Land | Climate, plentiful and scarce resources, storms, ruins | Crew until landing |
 | Observation | Which pressure to address next | The colony map | Open a tool or tap something | Resources, date, weather, act objectives, alerts | Roster, tech tree, relations, chronicle |
 | Placement | Does this building fit here? | Ghost footprint | Tap to place / Close | Cost and blocking reason at the pointer | Other categories |
@@ -83,8 +83,8 @@ visible control and keyboard shortcuts are only supplements.
 Layout at 1920×1080: a 56 px top bar (date, weather, resources, power,
 population, mood, speed, help, menu) and a 76 px toolbar (Build, Colony,
 Research, People, Relations, Expeditions, Chronicle, Council; zoom,
-recenter and Settings) frame the map. Title and colony controls open the same
-display and audio preferences; closing settings returns to the previous view.
+recenter and Settings) frame the map. Title and colony controls open the shared
+toolkit settings page (volume and fullscreen) over the current view.
 The act tracker and alerts sit at the upper left; the inspector opens at the
 right only while something is selected; tools open as overlays that replace
 the map focus.
@@ -98,11 +98,12 @@ the map focus.
   to the crash site.
 - **Build:** tap Build, pick a category and a building, then tap the map.
   Close (or Esc / right-click) disarms the tool.
-- Speed buttons **II > >> >>>** (Space, 1, 2, 3). Help (F1) and Menu (saves
-  and returns to the title) sit at the top right.
-- Settings is available on the title and colony toolbars. Fullscreen and audio
-  preferences persist; browser fullscreen and audio playback use the player's
-  first gesture.
+- Speed buttons **II > >> >>>** (Space, 1, 2, 3). Help (F1) and Menu sit at the
+  top right. Menu (or Esc with nothing to cancel) opens the shared pause menu:
+  Resume, Settings, Help, Save Game, Exit to Menu (saves first) and Exit Game.
+- Settings is available on the title and colony toolbars; the title also has
+  Quit. Fullscreen and audio preferences persist; browser fullscreen and audio
+  playback use the player's first gesture.
 - Keyboard supplements: WASD / arrows pan, Q / E zoom, B build, C colony,
   R research, P people, L relations, X expeditions, J chronicle, Esc cancel.
 

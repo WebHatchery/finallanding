@@ -57,7 +57,13 @@ async fn main() {
             config.frames = capture::env_u32("TFL_CAPTURE_FRAMES", 12).max(1);
             finallanding::game::begin_capture_scene(&mut game, &config.scene);
             next_frame().await;
-            capture::run_capture_once(&config, |dt| game.frame(dt, false)).await;
+            capture::run_capture_once(&config, |dt| {
+                if macroquad_toolkit::menu::begin_frame() {
+                    game.frame(dt, false);
+                    macroquad_toolkit::menu::end_frame();
+                }
+            })
+            .await;
         }
         return;
     }
@@ -71,11 +77,17 @@ async fn main() {
     .await;
 
     loop {
-        game.frame(get_frame_time(), true);
-        analytics.update(matches!(&game.screen, finallanding::state::Screen::Playing(state) if !state.is_paused()));
-        if game.quit_requested {
-            break;
+        if macroquad_toolkit::menu::begin_frame() {
+            game.frame(get_frame_time(), true);
+            macroquad_toolkit::menu::end_frame();
         }
+        while let Some(event) = macroquad_toolkit::menu::take_event() {
+            game.handle_menu(event);
+        }
+        analytics.update(
+            matches!(&game.screen, finallanding::state::Screen::Playing(state) if !state.is_paused())
+                && !macroquad_toolkit::menu::is_open(),
+        );
         next_frame().await;
     }
 }

@@ -28,8 +28,6 @@ pub struct Game {
     pub screen: Screen,
     pub art: Art,
     pub preferences: Preferences,
-    pub preference_message: Option<String>,
-    pub quit_requested: bool,
     audio: AudioDirector,
     interactive_gesture: Option<InteractiveGesture>,
 }
@@ -43,20 +41,34 @@ impl Game {
                 _ => None,
             };
         let preferences = save::load_preferences();
-        #[cfg(not(target_arch = "wasm32"))]
-        if std::env::var_os("TFL_CAPTURE_MANIFEST").is_none() {
-            set_fullscreen(preferences.fullscreen);
+        macroquad_toolkit::menu::install(
+            "finallanding",
+            macroquad_toolkit::settings::SettingsFeatures {
+                audio: true,
+                fullscreen: true,
+                ..Default::default()
+            },
+        );
+        if macroquad_toolkit::capture::capture_requested("TFL") {
+            set_fullscreen(false);
         }
+        macroquad_toolkit::menu::set_pause_actions(&[
+            macroquad_toolkit::menu::PauseAction {
+                id: "help",
+                label: "Help",
+            },
+            macroquad_toolkit::menu::PauseAction {
+                id: "save",
+                label: "Save Game",
+            },
+        ]);
         Self {
             screen: Screen::Title(TitleState {
                 has_save: save::has_save(),
                 message: None,
-                settings_open: false,
             }),
             art: Art::load(),
             preferences,
-            preference_message: None,
-            quit_requested: false,
             audio: AudioDirector::new(),
             interactive_gesture,
         }
@@ -64,12 +76,14 @@ impl Game {
 
     pub async fn load_audio(&mut self) {
         self.audio.load().await;
-        self.audio.apply_preferences(&self.preferences);
+        self.audio
+            .apply_settings(&macroquad_toolkit::menu::settings());
     }
 
     /// One frame: draw the current screen, apply what the player asked for,
     /// then advance the simulation.
     pub fn frame(&mut self, dt: f32, pointer_enabled: bool) {
+        macroquad_toolkit::menu::set_in_game(matches!(self.screen, Screen::Playing(_)));
         clear_background(BLACK);
         let frame = VirtualUi::new(VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
         let mut probe_camera_before = None;
@@ -107,25 +121,10 @@ impl Game {
         let mut ui = Ui::new(pointer, wheel, get_time() as f32);
         frame.begin();
         match &mut self.screen {
-            Screen::Title(title) => screens::draw_title(
-                &mut ui,
-                &self.art,
-                title,
-                self.preferences.fullscreen,
-                &self.preferences,
-                self.preference_message.as_deref(),
-            ),
+            Screen::Title(title) => screens::draw_title(&mut ui, &self.art, title),
             Screen::Setup(setup) => screens::draw_setup(&mut ui, &self.art, setup),
             Screen::Playing(play) => {
-                play_screen::draw(
-                    &mut ui,
-                    &self.art,
-                    play,
-                    &frame,
-                    self.preferences.fullscreen,
-                    &self.preferences,
-                    self.preference_message.as_deref(),
-                );
+                play_screen::draw(&mut ui, &self.art, play, &frame);
                 if !play.sim.colony.campaign.is_over() {
                     if pointer_enabled {
                         input::world_touch(&ui, play);
@@ -149,13 +148,38 @@ impl Game {
         for action in ui.take_actions() {
             dispatch::apply(self, action);
         }
-        self.audio.apply_preferences(&self.preferences);
         if let Screen::Playing(play) = &mut self.screen {
             play.advance(dt);
             self.audio.sync_simulation(&play.sim);
             follow_selection(play);
             collect_toasts(play);
             autosave(play);
+        }
+    }
+}
+
+impl Game {
+    /// React to the shared Escape menu.
+    pub fn handle_menu(&mut self, event: macroquad_toolkit::menu::MenuEvent) {
+        use crate::ui::actions::{Overlay, UiAction};
+        use macroquad_toolkit::menu::MenuEvent;
+        match event {
+            MenuEvent::ExitToMenu => dispatch::apply(self, UiAction::SaveAndExit),
+            MenuEvent::SettingsApplied(settings) => self.audio.apply_settings(&settings),
+            MenuEvent::Action("help") => {
+                if let Screen::Playing(play) = &mut self.screen {
+                    play.overlay = Some(Overlay::Help);
+                    play.scroll = 0.0;
+                }
+            }
+            MenuEvent::Action("save") => {
+                if let Screen::Playing(play) = &self.screen {
+                    if let Err(error) = save::save(&play.sim) {
+                        eprintln!("save failed: {error}");
+                    }
+                }
+            }
+            MenuEvent::Action(_) => {}
         }
     }
 }

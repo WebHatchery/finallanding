@@ -166,7 +166,7 @@ fn draw_speed_controls(ui: &mut Ui, play: &PlayState) {
         data.label("menu"),
         Tone::Quiet,
         true,
-        UiAction::SaveAndExit,
+        UiAction::OpenMenu,
     );
 }
 

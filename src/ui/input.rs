@@ -235,16 +235,22 @@ pub fn keyboard(ui: &mut Ui, play: &mut PlayState, dt: f32) {
             ui.act(action);
         }
     }
-    if is_key_pressed(KeyCode::Escape) {
-        let action = if play.tool.is_some() {
-            UiAction::DisarmTool
-        } else if play.overlay.is_some() {
-            UiAction::CloseOverlay
-        } else if play.build_open {
-            UiAction::ToggleBuild
-        } else {
-            UiAction::Deselect
-        };
-        ui.act(action);
+    // Escape backs out of whatever is armed, open or selected; with nothing
+    // to back out of it is left for the shared menu.
+    let escape_action = if play.tool.is_some() {
+        Some(UiAction::DisarmTool)
+    } else if play.overlay.is_some() {
+        Some(UiAction::CloseOverlay)
+    } else if play.build_open {
+        Some(UiAction::ToggleBuild)
+    } else if play.selection.is_some() {
+        Some(UiAction::Deselect)
+    } else {
+        None
+    };
+    if let Some(action) = escape_action {
+        if macroquad_toolkit::menu::take_escape() {
+            ui.act(action);
+        }
     }
 }
