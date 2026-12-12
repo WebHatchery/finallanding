@@ -26,3 +26,33 @@ The CUA driver can move the pointer but cannot sustain a mouse hold or send two 
 - The first 1280×720 probe exposed an under-pan: its unconverted 120×60 delta moved the camera by the same world distance as at 1920×1080. `prepare_touch_frame` now converts both the touch centroid and its pan delta through `VirtualUi::screen_to_ui`.
 - Pinch visibly zoomed from 1.30× to 1.95× at both sizes while keeping the centroid fixed. The results fit within the map view.
 - No reproducible startup stall or further input defect was found. The first terrain texture bake measured 572.3 ms; the earlier Land-to-first-map observations were about 3 seconds.
+
+## Desktop settings and sizing verification - 2026-12-12
+
+- The native `window_conf` requests a resizable 1920x1080 window by default,
+  with fullscreen off. No resolution picker or global display override is used.
+- A hidden capture using the normal default (no capture size override) measured
+  1904x1022 on this 1920x1080 Windows desktop. The OS/window frame clamps the
+  visible work area; the project keeps the requested 1920x1080 client default
+  rather than making an oversized outer window or forcing fullscreen.
+- The shared full-window Settings page was reviewed at explicit 1920x1080
+  (`ui_settings.png`) and 1280x720 (`ui_settings_min.png`). The Fullscreen
+  toggle, master/music/effects volume, background mute, Defaults, Cancel and
+  Apply fit at both sizes. Fullscreen remains opt-in and initially Off.
+- Finallanding already installs shared settings with audio and fullscreen
+  enabled. The title Settings action calls `open_settings`; Escape opens the
+  in-game menu and its Settings action. Shared menu tests verify that settings
+  opened from the title return to the title, in-game settings return to pause,
+  and Apply/Cancel preserve the committed preferences. Finallanding's handler
+  reapplies saved audio settings after Apply.
+- Pointer mapping is consistent: the game maps its pointer through the same
+  `VirtualUi` transform used by its controls; the shared Settings page receives
+  the toolkit pointer in its own screen coordinates. Toolkit layout and pointer
+  tests passed. The hidden screenshot review does not simulate a physical click
+  or toggle fullscreen in a live session.
+
+Focused validation: `cargo.ps1 fmt --check`, the `code_standards` and
+`data_catalog` tests (6 passed), and strict all-target Clippy passed in
+Finallanding. Shared toolkit menu (12), settings (9), UI layout (4), and pointer
+(24) tests passed. Hidden release captures passed at 1920x1080 and 1280x720;
+no game or settings files were changed.
