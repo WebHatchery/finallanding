@@ -102,7 +102,7 @@ groups Build, Colony (including Research and, from Act IV, Council), People
   midpoint; **scroll** or open **Camera** for **- / +**. **Recenter** or Home returns
   to the crash site.
 - **Build:** tap Build, pick a category and a building, then tap the map.
-  Close (or Esc / right-click) disarms the tool.
+  Back returns to the building list. Close puts the drawer away.
 - Speed buttons **II > >> >>>** (Space, 1, 2, 3). Open Help with F1 or Menu.
   Menu (or Esc with nothing to cancel) opens the shared pause menu:
   Resume, Settings, Help, Save Game, Exit to Menu (saves first) and Exit Game.

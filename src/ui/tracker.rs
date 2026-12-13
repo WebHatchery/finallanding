@@ -300,7 +300,7 @@ pub fn draw_toasts(ui: &mut Ui, play: &PlayState, limit: usize) {
                     - TOOLBAR_HEIGHT
                     - 70.0
                     - if play.build_open {
-                        super::build_panel::drawer_rect().h
+                        super::build_panel::drawer_rect(play).h
                     } else {
                         0.0
                     },

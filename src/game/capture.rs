@@ -266,10 +266,22 @@ pub fn begin_scene(game: &mut Game, scene: &str) {
                 play.camera.zoom = 1.4;
             }
         }
+        "shelf" => {
+            playing(game, played_to(1)).build_open = true;
+        }
+        "hull" => {
+            let play = playing(game, played_to(1));
+            play.selection = play
+                .sim
+                .world
+                .structures
+                .first()
+                .map(|s| Selection::Structure(s.id));
+        }
         "build" => {
             let play = playing(game, at_hour(played_to(8), 11.0));
             play.build_open = true;
-            play.tool = Some("habitat_dome".into());
+            play.tool = Some("survival_tent".into());
             play.build_category = crate::data::BuildingCategory::Shelter;
         }
         "crew_late" => {

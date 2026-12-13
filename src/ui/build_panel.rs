@@ -11,16 +11,21 @@ use crate::state::play::PlayState;
 use macroquad::prelude::*;
 
 const DRAWER_HEIGHT: f32 = 214.0;
-const CARD_WIDTH: f32 = 232.0;
+const CARD_WIDTH: f32 = 298.0;
 const CARD_HEIGHT: f32 = 128.0;
 
-pub fn drawer_rect() -> Rect {
+pub fn drawer_rect(play: &PlayState) -> Rect {
+    let height = if play.tool.is_some() {
+        90.0
+    } else {
+        DRAWER_HEIGHT
+    };
     let width = 1560.0;
     Rect::new(
         (VIRTUAL_WIDTH - width) * 0.5,
-        VIRTUAL_HEIGHT - TOOLBAR_HEIGHT - DRAWER_HEIGHT - 8.0,
+        VIRTUAL_HEIGHT - TOOLBAR_HEIGHT - height - 8.0,
         width,
-        DRAWER_HEIGHT,
+        height,
     )
 }
 
@@ -59,105 +64,128 @@ fn summary(def: &BuildingDef) -> String {
 fn draw_card(ui: &mut Ui, play: &PlayState, def: &BuildingDef, rect: Rect) {
     let data = game_data();
     let unlocked = is_unlocked(&play.sim, &def.id);
-    let armed = play.tool.as_deref() == Some(def.id.as_str());
-    let hovered = ui.hovered(rect);
-    let fill = if armed {
-        Color::new(0.22, 0.17, 0.1, 1.0)
-    } else if hovered && unlocked {
-        PANEL_HOVER
-    } else {
-        PANEL_RAISED
-    };
-    draw_rectangle(rect.x, rect.y, rect.w, rect.h, fill);
-    draw_rectangle_lines(
-        rect.x,
-        rect.y,
-        rect.w,
-        rect.h,
-        if armed { 2.5 } else { 1.0 },
-        if armed { ACCENT } else { LINE },
-    );
-    let swatch = Color::from_rgba(def.color[0], def.color[1], def.color[2], 255);
-    draw_rectangle(rect.x + 10.0, rect.y + 12.0, 14.0, 14.0, swatch);
-    let name_color = if unlocked { TEXT } else { TEXT_FAINT };
+    let x = rect.x + 14.0;
+    let width = rect.w - 28.0;
+    if unlocked {
+        draw_rectangle(
+            rect.x,
+            rect.y,
+            rect.w,
+            rect.h,
+            if ui.hovered(rect) {
+                PANEL_HOVER
+            } else {
+                PANEL_RAISED
+            },
+        );
+    }
     label_fit(
         &def.name,
-        rect.x + 32.0,
-        rect.y + 8.0,
-        rect.w - 70.0,
+        x,
+        rect.y + 12.0,
+        width - 52.0,
         TEXT_BODY,
-        name_color,
+        if unlocked { TEXT } else { TEXT_DIM },
     );
     label_right(
         &format!("{}×{}", def.size[0], def.size[1]),
-        rect.x + rect.w - 10.0,
-        rect.y + 10.0,
+        rect.right() - 14.0,
+        rect.y + 14.0,
         TEXT_SMALL,
-        TEXT_FAINT,
+        TEXT_DIM,
     );
-    if unlocked {
-        let mut x = rect.x + 10.0;
-        for (resource, amount) in def.cost_bag().nonzero() {
-            let short = play.sim.colony.stock.get(resource) < amount;
-            let text = format!("{amount:.0}");
-            draw_rectangle(x, rect.y + 46.0, 10.0, 10.0, resource_color(resource));
-            label(
-                &text,
-                x + 14.0,
-                rect.y + 41.0,
-                TEXT_SMALL,
-                if short { BAD } else { TEXT_DIM },
-            );
-            x += 26.0 + text_width(&text, TEXT_SMALL);
-        }
-        label_fit(
-            &summary(def),
-            rect.x + 10.0,
-            rect.y + 68.0,
-            rect.w - 20.0,
-            TEXT_SMALL,
-            CYAN,
-        );
-        label_fit(
-            &def.description,
-            rect.x + 10.0,
-            rect.y + 94.0,
-            rect.w - 20.0,
-            TEXT_SMALL - 1.0,
-            TEXT_FAINT,
-        );
-    } else {
+    let benefit = summary(def);
+    label_fit(
+        if benefit.is_empty() {
+            &def.description
+        } else {
+            &benefit
+        },
+        x,
+        rect.y + 44.0,
+        width,
+        TEXT_SMALL,
+        if unlocked { CYAN } else { TEXT_DIM },
+    );
+    if !unlocked {
         let tech = def
             .tech
             .as_ref()
-            .and_then(|t| data.tech(t))
-            .map(|t| t.name.clone())
+            .and_then(|id| data.tech(id))
+            .map(|t| t.name.as_str())
             .unwrap_or_default();
-        let text = fill_requires(&tech);
-        label_fit(
-            &text,
-            rect.x + 10.0,
-            rect.y + 46.0,
-            rect.w - 20.0,
+        paragraph(
+            &fill_requires(tech),
+            x,
+            rect.y + 77.0,
+            width,
             TEXT_SMALL,
             WARN,
         );
+        return;
+    }
+    for (index, (resource, amount)) in def.cost_bag().nonzero().enumerate() {
+        let short = play.sim.colony.stock.get(resource) < amount;
+        let cost = format!("{amount:.0} {}", data.label(resource.key()));
         label_fit(
-            &def.description,
-            rect.x + 10.0,
-            rect.y + 74.0,
-            rect.w - 20.0,
-            TEXT_SMALL - 1.0,
-            TEXT_FAINT,
+            &cost,
+            x + (index % 2) as f32 * 140.0,
+            rect.y + 74.0 + (index / 2) as f32 * 24.0,
+            132.0,
+            TEXT_SMALL,
+            if short { BAD } else { TEXT },
         );
     }
-    if unlocked && ui.hit(rect) {
-        ui.act(if armed {
-            UiAction::DisarmTool
-        } else {
-            UiAction::ArmTool(def.id.clone())
-        });
+    if ui.hit(rect) {
+        ui.act(UiAction::ArmTool(def.id.clone()));
     }
+}
+
+fn placement(ui: &mut Ui, play: &PlayState, def: &BuildingDef, rect: Rect) {
+    let data = game_data();
+    let name = format!("{}   {}×{}", def.name, def.size[0], def.size[1]);
+    label_fit(
+        &name,
+        rect.x + 20.0,
+        rect.y + 12.0,
+        400.0,
+        TEXT_LARGE,
+        ACCENT,
+    );
+    label_fit(
+        &def.description,
+        rect.x + 20.0,
+        rect.y + 49.0,
+        530.0,
+        TEXT_SMALL,
+        TEXT_DIM,
+    );
+    for (index, (resource, amount)) in def.cost_bag().nonzero().enumerate() {
+        let x = rect.x + 580.0 + index as f32 * 172.0;
+        let have = play.sim.colony.stock.get(resource);
+        heading(data.label(resource.key()), x, rect.y + 14.0);
+        label(
+            &format!("{have:.0} / {amount:.0}"),
+            x,
+            rect.y + 44.0,
+            TEXT_BODY,
+            if have < amount { BAD } else { TEXT },
+        );
+    }
+    ui.action_button(
+        Rect::new(rect.right() - 254.0, rect.y + 18.0, 112.0, 54.0),
+        data.label("back"),
+        Tone::Normal,
+        true,
+        UiAction::DisarmTool,
+    );
+    ui.action_button(
+        Rect::new(rect.right() - 130.0, rect.y + 18.0, 112.0, 54.0),
+        data.label("close"),
+        Tone::Quiet,
+        true,
+        UiAction::ToggleBuild,
+    );
 }
 
 fn fill_requires(tech: &str) -> String {
@@ -166,9 +194,13 @@ fn fill_requires(tech: &str) -> String {
 
 pub fn draw(ui: &mut Ui, play: &PlayState) {
     let data = game_data();
-    let rect = drawer_rect();
+    let rect = drawer_rect(play);
     ui.block(rect);
     panel_solid(rect);
+    if let Some(def) = play.tool.as_deref().and_then(|id| data.building(id)) {
+        placement(ui, play, def, rect);
+        return;
+    }
     let mut x = rect.x + 12.0;
     for category in BuildingCategory::ALL {
         let has_any = data

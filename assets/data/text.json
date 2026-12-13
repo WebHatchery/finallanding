@@ -694,7 +694,7 @@
   {
    "id": "build",
    "title": "Post work by building",
-   "body": "Tap BUILD, choose a building, then tap the map to place a blueprint. Survivors decide whether to haul materials and build it."
+   "body": "Tap Build and choose a building. Check stock against the amount needed, then tap the map to place a blueprint. Back changes the plan. Close leaves Build."
   },
   {
    "id": "priorities",

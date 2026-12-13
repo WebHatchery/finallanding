@@ -2,7 +2,7 @@
 
 use super::art::Art;
 use super::context::Ui;
-use super::inspector::inspector_rect;
+use super::inspector::selection_rect;
 use super::roster;
 use super::theme::*;
 use super::{build_panel, hud, inspector, overlays, screens, tracker, world_view};
@@ -18,10 +18,11 @@ pub fn is_over_fixed_ui(play: &PlayState, point: Vec2) -> bool {
     if play.overlay.is_some() || play.tutorial_step.is_some() {
         return true;
     }
-    if play.build_open && build_panel::drawer_rect().contains(point) {
+    if play.build_open && build_panel::drawer_rect(play).contains(point) {
         return true;
     }
-    play.selection.is_some() && inspector_rect().contains(point)
+    play.selection
+        .is_some_and(|selection| selection_rect(selection).contains(point))
 }
 
 pub fn draw(ui: &mut Ui, art: &Art, play: &mut PlayState, frame: &VirtualUi) {
