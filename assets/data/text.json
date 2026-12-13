@@ -211,6 +211,10 @@
   "crop_fallow": "Fallow",
   "crop_growing": "Growing",
   "crop_ripe": "Ripe",
+  "all_days": "All days",
+  "show_day": "View this day's events",
+  "older": "Older",
+  "newer": "Newer",
   "daily_reports": "Daily reports",
   "danger": "Danger {percent}%",
   "day": "Day",
@@ -713,11 +717,11 @@
  "help": [
   {
    "title": "The survivors",
-   "body": "Each survivor is an autonomous agent. They perceive only what is near them, choose goals from their needs, personality and ambitions, and pick among several plans for each goal. When a plan fails they learn and try another. They talk, share what they know, ask each other for help, fall in love and fall out. Open their mind from the inspector to see why they act."
+   "body": "Tap a portrait to see what someone needs. Mind explains their plan and what they believe. Bonds shows how they feel about others. Life shows their skills, ambition and story."
   },
   {
    "title": "Influence",
-   "body": "You never give orders. Place blueprints (BUILD), set work priorities and policies (COLONY), choose Research under Colony and call for volunteers under Explore. Find Relations under People, the chronicle under Journal and Council under Colony in Act IV. Survivors may refuse, negotiate or find another way."
+   "body": "Build places blueprints. Colony sets priorities, policies and research. Explore calls for volunteers. Survivors choose how to respond. In Act IV, open Council under Colony to propose a future."
   },
   {
    "title": "Needs and mood",
@@ -725,11 +729,11 @@
   },
   {
    "title": "Research",
-   "body": "The technology tree is different every run. Some technologies are hidden until a survivor has a eureka while practising related work, or until an expedition or relic reveals them. Some choices lock their alternatives."
+   "body": "Open Colony and tap Research. Choose an available project and set a focus. Full tree shows prerequisites and native finds. Gathering, practice and expeditions can reveal new projects."
   },
   {
    "title": "Controls",
-   "body": "Drag the map or use the arrow keys to pan; scroll or tap Camera for zoom and Recenter. Space pauses; 1, 2 and 3 set speed. Tap anything to inspect it. Every action has a visible button."
+   "body": "Drag to pan. Pinch or use Camera to zoom. Tap a portrait twice to find a survivor. Use the top buttons to pause or change speed. Open Journal for events and daily reports."
   }
  ]
 }

@@ -13,12 +13,13 @@ pub fn draw(ui: &mut Ui, play: &PlayState, content: Rect) {
     let mut y = content.y;
     for (index, page) in pages.iter().enumerate() {
         let rect = Rect::new(content.x, y, 320.0, 52.0);
-        let tone = if play.help_page == index {
-            Tone::Selected
-        } else {
-            Tone::Quiet
-        };
-        ui.action_button(rect, &page.title, tone, true, UiAction::HelpPage(index));
+        super::choice(
+            ui,
+            rect,
+            &page.title,
+            play.help_page == index,
+            UiAction::HelpPage(index),
+        );
         y += 60.0;
     }
     let replay = Rect::new(content.x, y + 20.0, 320.0, 52.0);
@@ -30,16 +31,14 @@ pub fn draw(ui: &mut Ui, play: &PlayState, content: Rect) {
         UiAction::TutorialNext,
     );
     if let Some(page) = pages.get(play.help_page) {
-        let x = content.x + 380.0;
-        label(&page.title, x, content.y, TEXT_HEADING, ACCENT);
-        paragraph(
-            &page.body,
-            x,
-            content.y + 56.0,
-            (content.w - 400.0).min(1000.0),
-            TEXT_LARGE,
-            TEXT,
-        );
+        let area = super::inset(Rect::new(
+            content.x + 350.0,
+            content.y,
+            content.w - 350.0,
+            content.h,
+        ));
+        heading(&page.title, area.x, area.y);
+        paragraph(&page.body, area.x, area.y + 48.0, area.w, TEXT_LARGE, TEXT);
     }
 }
 

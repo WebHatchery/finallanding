@@ -302,7 +302,8 @@ window (scale 0.67). Touch targets are at least 48 virtual pixels.
 | Expeditions | Where to call for volunteers | Selected destination | Call for volunteers | Duration, danger, rewards and party status | Earlier reports |
 | People | Who needs attention? | Portraits and current goals | Inspect a survivor | Mood, activity, location and danger | Skills, traits and history |
 | Relations | Who is close or in conflict | Relationship web | Select a survivor | Opinion values and status | Thought history |
-| Chronicle | What happened and why | Daily entry list | Read and filter | Category filters | Older years via paging |
+| Journal | What happened and why? | Dated events or one daily report | Filter or browse days | Time and category | Other days and reports |
+| Help | How do I use a tool? | One topic | Choose a topic or replay the tutorial | Visible control names | Other topics |
 | Divergence vote | Which future to propose | Selected proposal | Propose this future | Support, capstone and dissent | Other proposals |
 | Results | Read the outcome | Verdict and epilogue | New Colony or Title | Summary | Highlights and survivor fates on demand |
 

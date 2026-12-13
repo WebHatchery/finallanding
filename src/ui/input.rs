@@ -213,6 +213,9 @@ fn keyboard_pan(play: &mut PlayState, dt: f32) {
 
 /// Keyboard shortcuts; each mirrors a visible control.
 pub fn keyboard(ui: &mut Ui, play: &mut PlayState, dt: f32) {
+    if play.tutorial_step.is_some() {
+        return;
+    }
     keyboard_pan(play, dt);
     let shortcuts = [
         (KeyCode::Space, UiAction::TogglePause),

@@ -320,6 +320,20 @@ pub fn begin_scene(game: &mut Game, scene: &str) {
             }
             playing(game, sim).overlay = Some(Overlay::Expeditions);
         }
+        "help" | "journal_empty" | "report" => {
+            let play = playing(game, played_to(if scene == "report" { 90 } else { 1 }));
+            play.overlay = Some(if scene == "help" {
+                Overlay::Help
+            } else {
+                Overlay::Chronicle
+            });
+            if scene == "journal_empty" {
+                play.chronicle_filter = Some(crate::colony::chronicle::Category::Relationship);
+            }
+            if scene == "report" {
+                play.panel_index = 1;
+            }
+        }
         "gate" => {
             playing(game, played_to(1)).overlay = Some(Overlay::Expeditions);
         }

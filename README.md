@@ -78,7 +78,8 @@ visible control and keyboard shortcuts are only supplements.
 | Expeditions | Where to call for volunteers | Selected destination | Call for volunteers | Duration, danger, rewards and party status | Earlier reports |
 | People | Who needs attention? | Portraits and current goals | Inspect a survivor | Mood, activity, location and danger | Skills, traits and history |
 | Relations | Who is close or in conflict | Relationship web | Tap a survivor | Two-sided opinions | Thought history |
-| Chronicle | What happened and why | Daily reports and entries | Filter / page | Category, day | Older entries via paging |
+| Journal | What happened and why? | Dated events or one daily report | Filter or browse days | Time and category | Other days and reports |
+| Help | How do I use a tool? | One topic | Choose a topic or replay the tutorial | Visible control names | Other topics |
 | Council | Which future to propose | Selected proposal | Propose this future | Support, capstone and dissent | Other proposals |
 | Results | Read the outcome | Verdict and epilogue | New Colony or Title | Summary | Highlights and survivor fates on demand |
 

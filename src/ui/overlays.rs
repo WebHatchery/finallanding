@@ -32,6 +32,8 @@ fn bounds(play: &PlayState, overlay: Overlay) -> Rect {
     let mut rect = overlay_rect();
     let size = match overlay {
         Overlay::Research if play.panel_index == 0 => Some((1360.0, 882.0)),
+        Overlay::Help => Some((1320.0, 544.0)),
+        Overlay::Chronicle => Some((1520.0, 846.0)),
         Overlay::Colony => Some((1210.0, 716.0)),
         Overlay::Council => Some((1480.0, 850.0)),
         Overlay::Expeditions if !play.sim.world.built().any(|s| s.def().expedition) => {
@@ -212,7 +214,7 @@ pub fn draw(ui: &mut Ui, art: &Art, play: &PlayState, overlay: Overlay) {
             let content = frame(
                 ui,
                 rect,
-                data.label("tool_chronicle"),
+                data.label("journal"),
                 data.label("chronicle_subtitle"),
             );
             chronicle::draw(ui, play, content);

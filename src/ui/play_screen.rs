@@ -34,6 +34,10 @@ pub fn draw(ui: &mut Ui, art: &Art, play: &mut PlayState, frame: &VirtualUi) {
     let world_pointer = (!is_over_fixed_ui(play, pointer)).then_some(pointer);
     world_view::draw(play, art, frame, world_pointer);
     let play: &PlayState = play;
+    let input = ui.pointer;
+    if play.tutorial_step.is_some() {
+        ui.pointer = Default::default();
+    }
     if let Some(overlay) = play.overlay {
         overlays::draw(ui, art, play, overlay);
     } else {
@@ -56,6 +60,7 @@ pub fn draw(ui: &mut Ui, art: &Art, play: &mut PlayState, frame: &VirtualUi) {
     hud::draw_top_bar(ui, play);
     hud::draw_toolbar(ui, play);
     if let Some(step) = play.tutorial_step {
+        ui.pointer = input;
         overlays::help::draw_tutorial(ui, step);
     }
 }

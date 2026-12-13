@@ -1,6 +1,5 @@
-//! Chronicle overlay: the colony AI's daily reports and searchable history.
-
-use crate::colony::chronicle::{Category, Entry};
+//! Browse events by subject or step through the colony's daily accounts.
+use crate::colony::chronicle::Category;
 use crate::data::game_data;
 use crate::state::play::PlayState;
 use crate::ui::actions::UiAction;
@@ -8,172 +7,179 @@ use crate::ui::context::*;
 use crate::ui::theme::*;
 use macroquad::prelude::*;
 
-const REPORT_WIDTH: f32 = 560.0;
-
-fn filters(ui: &mut Ui, play: &PlayState, x: f32, y: f32) {
+fn subjects(ui: &mut Ui, play: &PlayState, content: Rect) {
     let data = game_data();
-    let all = Rect::new(x, y, 110.0, 44.0);
-    let tone = if play.chronicle_filter.is_none() {
-        Tone::Selected
-    } else {
-        Tone::Quiet
-    };
-    ui.action_button(
-        all,
-        data.label("all"),
-        tone,
-        true,
-        UiAction::ChronicleFilter(None),
-    );
-    let mut cursor = x + 118.0;
-    for category in Category::ALL {
-        let rect = Rect::new(cursor, y, 140.0, 44.0);
-        let tone = if play.chronicle_filter == Some(category) {
-            Tone::Selected
-        } else {
-            Tone::Quiet
-        };
-        ui.action_button(
+    let mut y = content.y;
+    for category in std::iter::once(None).chain(Category::ALL.into_iter().map(Some)) {
+        let rect = Rect::new(content.x, y, 312.0, 52.0);
+        let name = data.label(category.map_or("all", |c| c.label_key()));
+        let selected = play.panel_index == 0 && play.chronicle_filter == category;
+        if ui.button(
             rect,
-            data.label(category.label_key()),
-            tone,
+            name,
+            if selected {
+                Tone::Selected
+            } else {
+                Tone::Normal
+            },
             true,
-            UiAction::ChronicleFilter(Some(category)),
-        );
-        cursor += 148.0;
+        ) {
+            ui.act(UiAction::PanelIndex(0));
+            ui.act(UiAction::ChronicleFilter(category));
+        }
+        y += 62.0;
     }
+    super::choice(
+        ui,
+        Rect::new(content.x, y + 18.0, 312.0, 54.0),
+        data.label("daily_reports"),
+        play.panel_index == 1,
+        UiAction::PanelIndex(1),
+    );
 }
 
-fn reports(ui: &mut Ui, play: &PlayState, rect: Rect) {
+fn navigation(ui: &mut Ui, area: Rect, index: usize, count: usize) {
+    if count < 2 {
+        return;
+    }
     let data = game_data();
-    panel_solid(rect);
+    let y = area.bottom() - 52.0;
+    ui.action_button(
+        Rect::new(area.x, y, 156.0, 50.0),
+        data.label("newer"),
+        Tone::Normal,
+        index > 0,
+        UiAction::Scroll(-1.0),
+    );
+    ui.action_button(
+        Rect::new(area.x + 168.0, y, 156.0, 50.0),
+        data.label("older"),
+        Tone::Normal,
+        index + 1 < count,
+        UiAction::Scroll(1.0),
+    );
+    label(
+        &format!("{} / {}", index + 1, count),
+        area.x + 352.0,
+        y + 13.0,
+        TEXT_BODY,
+        TEXT_DIM,
+    );
+}
+
+fn report(ui: &mut Ui, play: &PlayState, area: Rect) {
+    let data = game_data();
     let reports = &play.sim.colony.chronicle.reports;
-    let mut y = rect.y + 14.0;
-    heading(data.label("daily_reports"), rect.x + 16.0, y);
-    y += 30.0;
-    for report in reports.iter().rev() {
-        if y > rect.y + rect.h - 60.0 {
-            break;
-        }
-        let selected = play.chronicle_day == Some(report.day);
-        let title = format!("{} {}", data.label("day"), report.day);
-        let header = Rect::new(rect.x + 8.0, y - 4.0, rect.w - 16.0, 30.0);
-        if selected {
-            draw_rectangle(
-                header.x,
-                header.y,
-                header.w,
-                header.h,
-                Color::new(0.22, 0.18, 0.12, 1.0),
-            );
-        }
-        label(&title, rect.x + 16.0, y, TEXT_BODY, ACCENT);
-        label_right(
-            &format!("{} {}", report.population, data.label("people_short")),
-            rect.x + rect.w - 16.0,
-            y,
-            TEXT_SMALL,
+    let offset = (play.scroll as usize).min(reports.len().saturating_sub(1));
+    let Some(report) = reports.iter().rev().nth(offset) else {
+        label(
+            data.label("nothing_recorded"),
+            area.x,
+            area.y,
+            TEXT_BODY,
             TEXT_DIM,
         );
-        if ui.hit(header) {
-            ui.act(UiAction::ChronicleDay(if selected {
-                None
-            } else {
-                Some(report.day)
-            }));
-        }
-        y += 30.0;
-        for line in report.lines.iter().take(4) {
-            y += paragraph(line, rect.x + 24.0, y, rect.w - 40.0, TEXT_SMALL, TEXT_DIM) + 2.0;
-        }
-        y += 10.0;
+        return;
+    };
+    let title = format!(
+        "{} {}   ·   {} {}   ·   {} {:.0}",
+        data.label("day"),
+        report.day,
+        report.population,
+        data.label("people_short"),
+        data.label("mood"),
+        report.mood
+    );
+    label(&title, area.x, area.y, TEXT_LARGE, ACCENT);
+    let mut y = area.y + 66.0;
+    for line in &report.lines {
+        y += paragraph(line, area.x, y, area.w, TEXT_BODY, TEXT) + 18.0;
+    }
+    navigation(ui, area, offset, reports.len());
+    let rect = Rect::new(area.right() - 286.0, area.bottom() - 52.0, 286.0, 50.0);
+    if ui.button(rect, data.label("show_day"), Tone::Normal, true) {
+        ui.act(UiAction::PanelIndex(0));
+        ui.act(UiAction::ChronicleFilter(None));
+        ui.act(UiAction::ChronicleDay(Some(report.day)));
     }
 }
 
-fn entry_matches(play: &PlayState, entry: &Entry) -> bool {
-    play.chronicle_filter.is_none_or(|c| c == entry.category)
-        && play.chronicle_day.is_none_or(|d| d == entry.day)
-}
-
-fn entries(ui: &mut Ui, play: &PlayState, rect: Rect) {
+fn entries(ui: &mut Ui, play: &PlayState, area: Rect) {
+    const PAGE: usize = 7;
     let data = game_data();
-    let all: Vec<&Entry> = play
+    let all: Vec<_> = play
         .sim
         .colony
         .chronicle
         .entries
         .iter()
         .rev()
-        .filter(|e| entry_matches(play, e))
+        .filter(|e| play.chronicle_filter.is_none_or(|c| c == e.category))
+        .filter(|e| play.chronicle_day.is_none_or(|d| d == e.day))
         .collect();
-    let offset = (play.scroll.max(0.0) as usize).min(all.len().saturating_sub(1));
-    let mut y = rect.y;
-    for entry in all.iter().skip(offset) {
-        let height = paragraph_height(&entry.text, rect.w - 190.0, TEXT_BODY);
-        if y + height > rect.y + rect.h - 60.0 {
-            break;
-        }
-        let color = category_color(entry.category);
-        draw_rectangle(rect.x, y + 4.0, 4.0, height - 6.0, color);
+    let pages = all.len().div_ceil(PAGE);
+    let index = (play.scroll as usize).min(pages.saturating_sub(1));
+    let mut y = area.y;
+    if let Some(day) = play.chronicle_day {
         label(
-            &format!("{} {} · {:02}:00", data.label("day"), entry.day, entry.hour),
-            rect.x + 14.0,
-            y,
-            TEXT_SMALL,
-            TEXT_FAINT,
+            &format!("{} {}", data.label("day"), day),
+            area.x,
+            y + 9.0,
+            TEXT_LARGE,
+            ACCENT,
         );
-        let text_color = if entry.importance >= 2 {
-            TEXT
-        } else {
-            TEXT_DIM
-        };
-        paragraph(
-            &entry.text,
-            rect.x + 170.0,
-            y,
-            rect.w - 190.0,
-            TEXT_BODY,
-            text_color,
+        ui.action_button(
+            Rect::new(area.right() - 160.0, y, 160.0, 46.0),
+            data.label("all_days"),
+            Tone::Normal,
+            true,
+            UiAction::ChronicleDay(None),
         );
-        y += height + 10.0;
+        y += 62.0;
     }
-    if all.is_empty() {
+    for entry in all.into_iter().skip(index * PAGE).take(PAGE) {
+        let stamp = format!("{} {}   {:02}:00", data.label("day"), entry.day, entry.hour);
+        label(&stamp, area.x, y, TEXT_BODY, TEXT);
+        label(
+            data.label(entry.category.label_key()),
+            area.x,
+            y + 27.0,
+            TEXT_SMALL,
+            category_color(entry.category),
+        );
+        let height = paragraph(
+            &entry.text,
+            area.x + 200.0,
+            y,
+            area.w - 200.0,
+            TEXT_BODY,
+            if entry.importance > 0 { TEXT } else { TEXT_DIM },
+        );
+        y += height.max(46.0) + 22.0;
+    }
+    if pages == 0 {
         label(
             data.label("nothing_recorded"),
-            rect.x,
+            area.x,
             y,
             TEXT_BODY,
             TEXT_DIM,
         );
     }
-    let up = Rect::new(rect.x + rect.w - 120.0, rect.y + rect.h - 50.0, 56.0, 46.0);
-    let down = Rect::new(rect.x + rect.w - 58.0, rect.y + rect.h - 50.0, 56.0, 46.0);
-    ui.action_button(up, "^", Tone::Quiet, offset > 0, UiAction::Scroll(-6.0));
-    ui.action_button(
-        down,
-        "v",
-        Tone::Quiet,
-        offset + 1 < all.len(),
-        UiAction::Scroll(6.0),
-    );
+    navigation(ui, area, index, pages);
 }
 
 pub fn draw(ui: &mut Ui, play: &PlayState, content: Rect) {
-    reports(
-        ui,
-        play,
-        Rect::new(content.x, content.y, REPORT_WIDTH, content.h),
-    );
-    let right = Rect::new(
-        content.x + REPORT_WIDTH + 24.0,
+    subjects(ui, play, content);
+    let area = super::inset(Rect::new(
+        content.x + 342.0,
         content.y,
-        content.w - REPORT_WIDTH - 24.0,
+        content.w - 342.0,
         content.h,
-    );
-    filters(ui, play, right.x, right.y);
-    entries(
-        ui,
-        play,
-        Rect::new(right.x, right.y + 60.0, right.w, right.h - 60.0),
-    );
+    ));
+    if play.panel_index == 1 {
+        report(ui, play, area);
+    } else {
+        entries(ui, play, area);
+    }
 }
