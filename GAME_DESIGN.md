@@ -296,7 +296,7 @@ window (scale 0.67). Touch targets are at least 48 virtual pixels.
 | New colony | Choose site, difficulty and seed | Site cards | Land | Site description and modifiers | Crew details until landing |
 | Observation | Who needs attention? | Survivors on the map | Tap a portrait to inspect needs and thoughts | Activity, mood, urgent warnings and one objective | Full checklist, beliefs, bonds and history |
 | Placement | Does this building fit here? | Ghost footprint on the map | Place / Cancel | Cost, requirements and blocking reason | Other categories |
-| Inspection | Understand a survivor or building | Inspector panel beside the map | Close or follow | Mind: goal, plan, beliefs; needs; relations | Full history in chronicle |
+| Inspection | Understand a survivor or building | Inspector panel beside the map | Close or follow | Activity, mood, needs and thoughts | Mind, bonds, life story and chronicle |
 | Research | Which technology next | Tech tree overlay | Set focus | Cost, unlocks, prerequisites, forks, inspiring species, native finds | Hidden and absent technologies |
 | Expeditions | Where to send people | Site list | Call for volunteers | Danger, duration, rewards | Results until return |
 | Relations | Who is close or in conflict | Relationship web | Select a survivor | Opinion values and status | Thought history |
@@ -309,8 +309,13 @@ changes and campaign endings. The settings screen saves master/effects volume
 and mute in the existing preferences; the browser backend unlocks audio on the
 player's first input.
 
-Layout at 1920×1080: a 56 px top bar (date, resources, speed, menu) and a
-76 px bottom toolbar frame the world. The act tracker and alerts sit in the
-upper-right corner over the map; the inspector slides in on the right (460 px)
-only while something is selected. Research, Colonists, Relations, Expeditions,
-Policies and Chronicle open as overlays that replace the map focus.
+The map opens close to the wreck. The left column shows up to eleven survivors
+at the site, with a link to the full roster when more are present. Tap the
+column heading to collapse it. Tap a portrait for needs and thoughts, then
+tap it again to centre the camera. The right inspector replaces the act
+summary while a selection is open. Tap the act to expand its objectives.
+
+The top strip shows time, weather, food, meals, salvage and active power
+infrastructure. Tap a stock count to see all stores. The floating toolbar
+groups Build, Colony (including Research and, from Act IV, Council), People
+(including Relations), Explore (expeditions) and Journal (chronicle).

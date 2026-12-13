@@ -72,7 +72,7 @@ visible control and keyboard shortcuts are only supplements.
 | New colony | Choose site, difficulty and seed | Site cards | Land | Climate, plentiful and scarce resources, storms, ruins | Crew until landing |
 | Observation | Who needs attention? | Survivors on the map | Tap a portrait to inspect needs and thoughts | Activity, mood, urgent warnings and one objective | Full checklist, beliefs, bonds and history |
 | Placement | Does this building fit here? | Ghost footprint | Tap to place / Close | Cost and blocking reason at the pointer | Other categories |
-| Inspection | Why is this survivor doing that? | Inspector beside the map | Close or Follow | Goal, reason, plan steps, reasoning log, beliefs vs. reality | Needs, bonds, life story in tabs |
+| Inspection | Why is this survivor doing that? | Inspector beside the map | Close or Follow | Activity, mood, needs and thoughts | Mind, bonds and life story in tabs |
 | Research | Which technology next | Known technologies, laid out from what was found | Set as research focus | Cost, progress, inspiring species, prerequisites, unlocks, forks, native finds | Hidden and absent technologies |
 | Expeditions | Where to send people | Site list | Call for volunteers | Danger, duration, yield, rewards | Results until return |
 | Relations | Who is close or in conflict | Relationship web | Tap a survivor | Two-sided opinions | Thought history |
@@ -80,28 +80,30 @@ visible control and keyboard shortcuts are only supplements.
 | Council (Act IV) | Which future to propose | Three ending cards | Propose this future | Projected support, champions, opponents | Capstone details |
 | Results | Review the ending | Epilogue and fates | New Colony / Title | Colony record and highlights | — |
 
-Layout at 1920×1080: a 56 px top bar (date, weather, resources, power,
-population, mood, speed, help, menu) and a 76 px toolbar (Build, Colony,
-Research, People, Relations, Expeditions, Chronicle, Council; zoom,
-recenter and Settings) frame the map. Title and colony controls open the shared
-toolkit settings page (volume and fullscreen) over the current view.
-The act tracker and alerts sit at the upper right; the inspector opens at the
-right only while something is selected; tools open as overlays that replace
-the map focus.
+The map opens close to the wreck. The left column shows up to eleven survivors
+at the site, with a link to the full roster when more are present. Tap the
+column heading to collapse it. Tap a portrait for needs and thoughts, then
+tap it again to centre the camera. The right inspector replaces the act
+summary while a selection is open. Tap the act to expand its objectives.
+
+The top strip shows time, weather, food, meals, salvage and active power
+infrastructure. Tap a stock count to see all stores. The floating toolbar
+groups Build, Colony (including Research and, from Act IV, Council), People
+(including Relations), Explore (expeditions) and Journal (chronicle).
 
 ## Controls
 
 - **Tap / click** a survivor, building, resource site or creature to inspect it;
   tap empty ground to dismiss.
 - **Drag** the map to pan; **pinch** with two fingers to zoom around their
-  midpoint; **scroll** or the toolbar **- / +** also zoom; **Recenter** returns
+  midpoint; **scroll** or open **Camera** for **- / +**. **Recenter** or Home returns
   to the crash site.
 - **Build:** tap Build, pick a category and a building, then tap the map.
   Close (or Esc / right-click) disarms the tool.
-- Speed buttons **II > >> >>>** (Space, 1, 2, 3). Help (F1) and Menu sit at the
-  top right. Menu (or Esc with nothing to cancel) opens the shared pause menu:
+- Speed buttons **II > >> >>>** (Space, 1, 2, 3). Open Help with F1 or Menu.
+  Menu (or Esc with nothing to cancel) opens the shared pause menu:
   Resume, Settings, Help, Save Game, Exit to Menu (saves first) and Exit Game.
-- Settings is available on the title and colony toolbars; the title also has
+- Settings is available on the title screen and in Menu; the title also has
   Quit. Fullscreen and audio preferences persist; browser fullscreen and audio
   playback use the player's first gesture.
 - Keyboard supplements: WASD / arrows pan, Q / E zoom, B build, C colony,

@@ -373,6 +373,9 @@
   "thoughts": "Thoughts",
   "tier": "Tier {tier}",
   "title_screen": "Title Screen",
+  "camera": "Camera",
+  "explore": "Explore",
+  "journal": "Journal",
   "tool_build": "Build",
   "tool_chronicle": "Chronicle",
   "tool_colonists": "People",
@@ -696,7 +699,7 @@
   {
    "id": "priorities",
    "title": "Set priorities, not orders",
-   "body": "Tap COLONY to raise or lower each kind of work. Survivors weigh your priorities against their needs, skills and feelings."
+   "body": "Tap Colony for stores, Research and work priorities. Survivors weigh your priorities against their needs, skills and feelings."
   },
   {
    "id": "goal",
@@ -711,7 +714,7 @@
   },
   {
    "title": "Influence",
-   "body": "You never give orders. Place blueprints (BUILD), set work priorities and policies (COLONY), choose research (RESEARCH), call for expedition volunteers (EXPEDITIONS) and, in Act IV, propose the colony's future. Survivors may refuse, negotiate or find another way."
+   "body": "You never give orders. Place blueprints (BUILD), set work priorities and policies (COLONY), choose Research under Colony and call for volunteers under Explore. Find Relations under People, the chronicle under Journal and Council under Colony in Act IV. Survivors may refuse, negotiate or find another way."
   },
   {
    "title": "Needs and mood",
@@ -723,7 +726,7 @@
   },
   {
    "title": "Controls",
-   "body": "Drag the map or use the arrow keys to pan; scroll or the + and - buttons to zoom. Space pauses; 1, 2 and 3 set speed. Tap anything to inspect it. Every action has a visible button."
+   "body": "Drag the map or use the arrow keys to pan; scroll or tap Camera for zoom and Recenter. Space pauses; 1, 2 and 3 set speed. Tap anything to inspect it. Every action has a visible button."
   }
  ]
 }

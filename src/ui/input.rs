@@ -227,6 +227,7 @@ pub fn keyboard(ui: &mut Ui, play: &mut PlayState, dt: f32) {
         (KeyCode::X, UiAction::Open(Overlay::Expeditions)),
         (KeyCode::J, UiAction::Open(Overlay::Chronicle)),
         (KeyCode::F1, UiAction::Open(Overlay::Help)),
+        (KeyCode::Home, UiAction::Recenter),
         (KeyCode::Q, UiAction::ZoomBy(0.85)),
         (KeyCode::E, UiAction::ZoomBy(1.18)),
     ];

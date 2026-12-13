@@ -206,7 +206,10 @@ fn play_action(
         UiAction::ZoomBy(factor) => play
             .camera
             .zoom_at(factor, vec2(VIRTUAL_WIDTH * 0.5, VIRTUAL_HEIGHT * 0.5)),
-        UiAction::Recenter => play.camera = WorldCamera::looking_at(play.sim.world.landing_tile),
+        UiAction::Recenter => {
+            play.follow = false;
+            play.camera = WorldCamera::looking_at(play.sim.world.landing_tile);
+        }
         UiAction::JumpTo(tile) => play.camera.target = tile_center(tile),
         UiAction::ChronicleFilter(filter) => {
             play.chronicle_filter = filter;
@@ -233,6 +236,7 @@ fn play_action(
             play.tutorial_step = None;
             finish_tutorial(preferences);
         }
+        UiAction::ToggleCamera => play.camera_open = !play.camera_open,
         UiAction::ToggleRoster => play.roster_open = !play.roster_open,
         UiAction::ToggleTracker => play.tracker_open = !play.tracker_open,
         _ => {}

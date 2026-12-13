@@ -60,6 +60,49 @@ fn frame(ui: &mut Ui, title: &str, subtitle: &str) -> Rect {
     Rect::new(rect.x + 24.0, rect.y + 86.0, rect.w - 48.0, rect.h - 102.0)
 }
 
+fn section_links(ui: &mut Ui, play: &PlayState, overlay: Overlay) {
+    let colony = [
+        (Overlay::Colony, "tool_colony"),
+        (Overlay::Research, "tool_research"),
+        (Overlay::Council, "tool_council"),
+    ];
+    let people = [
+        (Overlay::Colonists, "tool_colonists"),
+        (Overlay::Relations, "tool_relations"),
+    ];
+    let links = match overlay {
+        Overlay::Colony | Overlay::Research | Overlay::Council => &colony[..],
+        Overlay::Colonists | Overlay::Relations => &people[..],
+        _ => return,
+    };
+    let rect = overlay_rect();
+    let mut x = rect.x + rect.w - 164.0;
+    for &(destination, key) in links.iter().rev() {
+        if destination == overlay
+            || (destination == Overlay::Council && play.sim.colony.campaign.act < 4)
+        {
+            continue;
+        }
+        x -= 166.0;
+        let button = Rect::new(x, rect.y + 12.0, 156.0, 46.0);
+        ui.action_button(
+            button,
+            game_data().label(key),
+            Tone::Normal,
+            true,
+            UiAction::Open(destination),
+        );
+        let research = &play.sim.colony.research;
+        if destination == Overlay::Research
+            && research.focus.is_none()
+            && research.active.is_none()
+            && !play.sim.colony.tree.available().is_empty()
+        {
+            draw_circle(x + 140.0, button.center().y, 5.0, CYAN);
+        }
+    }
+}
+
 pub fn draw(ui: &mut Ui, art: &Art, play: &PlayState, overlay: Overlay) {
     let data = game_data();
     match overlay {
@@ -120,4 +163,5 @@ pub fn draw(ui: &mut Ui, art: &Art, play: &PlayState, overlay: Overlay) {
             help::draw(ui, play, content);
         }
     }
+    section_links(ui, play, overlay);
 }

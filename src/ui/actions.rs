@@ -72,5 +72,6 @@ pub enum UiAction {
     TutorialClose,
     ToggleTracker,
     ToggleRoster,
+    ToggleCamera,
     SaveAndExit,
 }

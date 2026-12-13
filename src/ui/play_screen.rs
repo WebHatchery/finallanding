@@ -12,7 +12,7 @@ use macroquad_toolkit::ui::VirtualUi;
 
 /// Regions that always belong to the UI in the current layout.
 pub fn is_over_fixed_ui(play: &PlayState, point: Vec2) -> bool {
-    if point.y < TOP_BAR_HEIGHT || point.y > VIRTUAL_HEIGHT - TOOLBAR_HEIGHT {
+    if point.y < TOP_BAR_HEIGHT {
         return true;
     }
     if play.overlay.is_some() || play.tutorial_step.is_some() {
