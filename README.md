@@ -1,7 +1,7 @@
 # The Final Landing
 
 A colony simulation of autonomous minds. The colony ship *Meridian* has broken
-apart over an unknown world; eight survivors crawl from the wreck. You are
+apart over an unknown world; three survivors crawl from the wreck. You are
 MERIDIAN, the ship's intelligence. You cannot command anyone. You shape the
 world they live in — what gets built, what the colony asks for, what it
 researches, where expeditions go and, eventually, which future the colony
@@ -140,7 +140,7 @@ replays identically (covered by tests).
 
 - `cargo test` — data coverage, BDI agent properties, tech tree, native
   species and inspiration, campaign, simulation (determinism, save round-trip,
-  expeditions, a scripted colony's first weeks), painted assets standing on
+  expeditions), painted assets standing on
   their footprints, interface geometry and the 800-line source gate.
 - `.\scripts\capture_ui_smoke.ps1` — every scene at 1920×1080 (including an
   `assets` gallery of every building, landscape feature and creature plus a

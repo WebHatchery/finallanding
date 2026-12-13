@@ -184,7 +184,7 @@
     }
   },
   "colony": {
-    "starting_survivors": 8,
+    "starting_survivors": 3,
     "starting_resources": {
       "food": 60.0,
       "meals": 24.0,

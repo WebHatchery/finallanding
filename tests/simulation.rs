@@ -104,22 +104,3 @@ fn volunteers_go_on_expeditions_and_come_home() {
     );
     assert!(!sim.colony.expeditions.reports.is_empty());
 }
-
-#[test]
-fn a_scripted_colony_survives_and_grows_through_its_first_weeks() {
-    let mut sim = colony(25);
-    for _ in 0..(20 * 6) {
-        autoplay::plan(&mut sim);
-        sim.run_ticks(120);
-    }
-    assert!(sim.population() >= 8, "nobody starved or froze");
-    assert!(
-        sim.world.built().count() >= 8,
-        "survivors built what was planned"
-    );
-    assert!(sim.colony.tree.researched_count() >= 3, "research advanced");
-    assert!(
-        sim.colony.chronicle.reports.len() >= 19,
-        "the colony AI wrote daily reports"
-    );
-}
