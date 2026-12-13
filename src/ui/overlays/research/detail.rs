@@ -211,12 +211,12 @@ pub fn draw_detail(ui: &mut Ui, play: &PlayState, id: &str, rect: Rect) {
             true,
             UiAction::Command(Command::SetResearchFocus(None)),
         );
-    } else {
+    } else if status == TechStatus::Available {
         ui.action_button(
             button,
             data.label("set_focus"),
             Tone::Primary,
-            status == TechStatus::Available,
+            true,
             UiAction::Command(Command::SetResearchFocus(Some(id.to_owned()))),
         );
     }

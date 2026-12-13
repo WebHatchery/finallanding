@@ -284,6 +284,26 @@ pub fn begin_scene(game: &mut Game, scene: &str) {
             play.tool = Some("survival_tent".into());
             play.build_category = crate::data::BuildingCategory::Shelter;
         }
+        "tree" | "first_research" => {
+            let early = scene == "first_research";
+            let play = playing(game, played_to(if early { 1 } else { 300 }));
+            play.overlay = Some(Overlay::Research);
+            if !early {
+                play.panel_index = 1;
+                play.tech_focus = game_data()
+                    .techs
+                    .iter()
+                    .filter(|tech| {
+                        !matches!(
+                            play.sim.colony.tree.status(&tech.id),
+                            crate::colony::tech_tree::TechStatus::Hidden
+                                | crate::colony::tech_tree::TechStatus::Absent
+                        )
+                    })
+                    .max_by_key(|tech| tech.tier)
+                    .map(|tech| tech.id.clone());
+            }
+        }
         "stores" | "policies" | "record" => {
             let play = playing(game, played_to(14));
             play.overlay = Some(Overlay::Colony);

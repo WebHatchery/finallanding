@@ -31,6 +31,7 @@ pub fn overlay_rect() -> Rect {
 fn bounds(play: &PlayState, overlay: Overlay) -> Rect {
     let mut rect = overlay_rect();
     let size = match overlay {
+        Overlay::Research if play.panel_index == 0 => Some((1360.0, 882.0)),
         Overlay::Colony => Some((1210.0, 716.0)),
         Overlay::Council => Some((1480.0, 850.0)),
         Overlay::Expeditions if !play.sim.world.built().any(|s| s.def().expedition) => {
@@ -121,6 +122,17 @@ fn section_links(ui: &mut Ui, play: &PlayState, overlay: Overlay) {
     };
     let rect = bounds(play, overlay);
     let mut x = rect.x + rect.w - 164.0;
+    if overlay == Overlay::Research {
+        let ready = play.panel_index == 0;
+        x -= 226.0;
+        ui.action_button(
+            Rect::new(x, rect.y + 12.0, 216.0, 46.0),
+            game_data().label(if ready { "full_tree" } else { "ready_projects" }),
+            Tone::Normal,
+            true,
+            UiAction::PanelIndex(usize::from(ready)),
+        );
+    }
     for &(destination, key) in links.iter().rev() {
         if destination == overlay
             || (destination == Overlay::Council && play.sim.colony.campaign.act < 4)

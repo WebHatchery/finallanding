@@ -298,7 +298,7 @@ window (scale 0.67). Touch targets are at least 48 virtual pixels.
 | Placement | Does this building fit here? | Ghost footprint on the map | Place / Cancel | Cost, requirements and blocking reason | Other categories |
 | Inspection | Understand a survivor or building | Inspector panel beside the map | Close or follow | Activity, mood, needs and thoughts | Mind, bonds, life story and chronicle |
 | Colony | Which pressure to address | Selected work, policy or supply page | Adjust priorities or policies | Prerequisites and effects | Colony record |
-| Research | Which technology next | Tech tree overlay | Set focus | Cost, unlocks, prerequisites, forks, inspiring species, native finds | Hidden and absent technologies |
+| Research | Which technology next | Available projects and selected outcome | Set focus | Progress, cost, inspiration, requirements and forks | Full tree, completed work and native finds |
 | Expeditions | Where to call for volunteers | Selected destination | Call for volunteers | Duration, danger, rewards and party status | Earlier reports |
 | People | Who needs attention? | Portraits and current goals | Inspect a survivor | Mood, activity, location and danger | Skills, traits and history |
 | Relations | Who is close or in conflict | Relationship web | Select a survivor | Opinion values and status | Thought history |

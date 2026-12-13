@@ -18,7 +18,7 @@ use std::collections::HashMap;
 const SIDEBAR: f32 = 210.0;
 const DETAIL: f32 = 470.0;
 const FINDS_HEIGHT: f32 = 128.0;
-const CARD_HEIGHT: f32 = 30.0;
+const CARD_HEIGHT: f32 = 44.0;
 const CARD_GAP: f32 = 5.0;
 const MAX_CARD_WIDTH: f32 = 236.0;
 const CHIP_WIDTH: f32 = 262.0;
@@ -214,28 +214,27 @@ fn draw_card(ui: &mut Ui, play: &PlayState, id: &str, rect: Rect, selected: bool
     };
     let thickness = if is_focus { 2.5 } else { 1.0 };
     draw_rectangle_lines(rect.x, rect.y, rect.w, rect.h, thickness, border);
-    // Inspired technologies carry the colour of a species that inspired them.
-    let inspiration = tech
-        .inspired_by
-        .iter()
-        .find(|f| play.sim.colony.finds.get(f).is_some())
-        .and_then(|f| game_data().find(f));
-    let text_x = if let Some(find) = inspiration {
-        draw_circle(rect.x + 16.0, rect.y + rect.h * 0.5, 5.0, find_color(find));
-        rect.x + 28.0
-    } else {
-        rect.x + 12.0
-    };
-    label_fit(
-        &tech.name,
-        text_x,
-        rect.y + 6.0,
-        rect.x + rect.w - text_x - 22.0,
-        TEXT_SMALL,
-        status_color(status),
-    );
+    let width = rect.w
+        - if status == TechStatus::Researched {
+            30.0
+        } else {
+            16.0
+        };
+    let lines = macroquad_toolkit::ui::wrap_text(&tech.name, width, TEXT_SMALL);
+    let mut y = rect.y + if lines.len() > 1 { 3.0 } else { 12.0 };
+    for line in lines.iter().take(2) {
+        label_fit(
+            line,
+            rect.x + 9.0,
+            y,
+            width,
+            TEXT_SMALL,
+            status_color(status),
+        );
+        y += 19.0;
+    }
     if status == TechStatus::Researched {
-        icon_check(rect.x + rect.w - 18.0, rect.y + 9.0, 11.0, GOOD);
+        icon_check(rect.x + rect.w - 18.0, rect.y + 16.0, 11.0, GOOD);
     }
     if status == TechStatus::Locked {
         let mid = rect.y + rect.h * 0.5;
@@ -336,8 +335,82 @@ fn draw_finds(play: &PlayState, content: Rect) {
     }
 }
 
+fn ready_projects(ui: &mut Ui, play: &PlayState, content: Rect) {
+    const PAGE: usize = 9;
+    let data = game_data();
+    let colony = &play.sim.colony;
+    let projects = colony.tree.available();
+    let current = colony
+        .research
+        .focus
+        .as_deref()
+        .or(colony.research.active.as_deref());
+    let last = projects.len().saturating_sub(1) / PAGE;
+    let page = (play.scroll.max(0.0) as usize).min(last);
+    let shown = &projects[page * PAGE..projects.len().min((page + 1) * PAGE)];
+    let selected = play
+        .tech_focus
+        .as_deref()
+        .filter(|id| shown.contains(id))
+        .or_else(|| current.filter(|id| shown.contains(id)))
+        .or_else(|| shown.first().copied());
+    let x = content.x;
+    let y = content.y;
+    heading(data.label("ready_projects"), x, y);
+    let Some(selected) = selected else {
+        paragraph(
+            data.label("no_projects_ready"),
+            x,
+            y + 52.0,
+            content.w,
+            TEXT_LARGE,
+            TEXT,
+        );
+        return;
+    };
+    for (row, &id) in shown.iter().enumerate() {
+        let Some(tech) = data.tech(id) else {
+            continue;
+        };
+        let rect = Rect::new(x, y + 42.0 + row as f32 * 72.0, 506.0, 60.0);
+        super::choice(
+            ui,
+            rect,
+            &tech.name,
+            id == selected,
+            UiAction::FocusTech(id.to_owned()),
+        );
+        if Some(id) == current {
+            draw_circle(rect.x + 20.0, rect.center().y, 6.0, CYAN);
+        }
+    }
+    if last > 0 {
+        let bottom = content.bottom() - 56.0;
+        ui.action_button(
+            Rect::new(x, bottom, 156.0, 50.0),
+            data.label("back"),
+            Tone::Quiet,
+            page > 0,
+            UiAction::Scroll(-1.0),
+        );
+        ui.action_button(
+            Rect::new(x + 168.0, bottom, 156.0, 50.0),
+            data.label("next"),
+            Tone::Quiet,
+            page < last,
+            UiAction::Scroll(1.0),
+        );
+    }
+    let detail = Rect::new(x + 534.0, y, content.w - 534.0, content.h);
+    detail::draw_detail(ui, play, selected, detail);
+}
+
 pub fn draw(ui: &mut Ui, play: &PlayState, content: Rect) {
     let data = game_data();
+    if play.panel_index == 0 {
+        ready_projects(ui, play, content);
+        return;
+    }
     let rects = layout(play, content);
     draw_sidebar(play, content);
     let selected = play

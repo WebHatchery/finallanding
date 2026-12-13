@@ -74,7 +74,7 @@ visible control and keyboard shortcuts are only supplements.
 | Placement | Does this building fit here? | Ghost footprint | Tap to place / Close | Cost and blocking reason at the pointer | Other categories |
 | Inspection | Why is this survivor doing that? | Inspector beside the map | Close or Follow | Activity, mood, needs and thoughts | Mind, bonds and life story in tabs |
 | Colony | Which pressure to address | Selected work, policy or supply page | Adjust priorities or policies | Prerequisites and effects | Colony record |
-| Research | Which technology next | Known technologies, laid out from what was found | Set as research focus | Cost, progress, inspiring species, prerequisites, unlocks, forks, native finds | Hidden and absent technologies |
+| Research | Which technology next | Available projects and selected outcome | Set focus | Progress, cost, inspiration, requirements and forks | Full tree, completed work and native finds |
 | Expeditions | Where to call for volunteers | Selected destination | Call for volunteers | Duration, danger, rewards and party status | Earlier reports |
 | People | Who needs attention? | Portraits and current goals | Inspect a survivor | Mood, activity, location and danger | Skills, traits and history |
 | Relations | Who is close or in conflict | Relationship web | Tap a survivor | Two-sided opinions | Thought history |
