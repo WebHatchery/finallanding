@@ -69,7 +69,7 @@ visible control and keyboard shortcuts are only supplements.
 | --- | --- | --- | --- | --- | --- |
 | Title | Start, continue, change display or quit | Crash-site art and the menu | New Colony / Continue | Save presence | Settings details |
 | Settings | Set volume or fullscreen | The shared toolkit settings page | Adjust a row, then Apply | Current values | — |
-| New colony | Choose site, difficulty and seed | Site cards | Land | Climate, plentiful and scarce resources, storms, ruins | Crew until landing |
+| New colony | Choose a landing site and difficulty | Selected climate and risks | Land | Site names, difficulty, seed | Other sites’ details |
 | Observation | Who needs attention? | Survivors on the map | Tap a portrait to inspect needs and thoughts | Activity, mood, urgent warnings and one objective | Full checklist, beliefs, bonds and history |
 | Placement | Does this building fit here? | Ghost footprint | Tap to place / Close | Cost and blocking reason at the pointer | Other categories |
 | Inspection | Why is this survivor doing that? | Inspector beside the map | Close or Follow | Activity, mood, needs and thoughts | Mind, bonds and life story in tabs |
@@ -78,7 +78,7 @@ visible control and keyboard shortcuts are only supplements.
 | Relations | Who is close or in conflict | Relationship web | Tap a survivor | Two-sided opinions | Thought history |
 | Chronicle | What happened and why | Daily reports and entries | Filter / page | Category, day | Older entries via paging |
 | Council (Act IV) | Which future to propose | Three ending cards | Propose this future | Projected support, champions, opponents | Capstone details |
-| Results | Review the ending | Epilogue and fates | New Colony / Title | Colony record and highlights | — |
+| Results | Read the outcome | Verdict and epilogue | New Colony or Title | Summary | Highlights and survivor fates on demand |
 
 The map opens close to the wreck. The left column shows up to eleven survivors
 at the site, with a link to the full roster when more are present. Tap the

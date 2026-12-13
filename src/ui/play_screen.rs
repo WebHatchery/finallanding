@@ -25,6 +25,10 @@ pub fn is_over_fixed_ui(play: &PlayState, point: Vec2) -> bool {
 }
 
 pub fn draw(ui: &mut Ui, art: &Art, play: &mut PlayState, frame: &VirtualUi) {
+    if play.sim.colony.campaign.is_over() {
+        screens::draw_results(ui, art, play);
+        return;
+    }
     let pointer = ui.pointer.position;
     let world_pointer = (!is_over_fixed_ui(play, pointer)).then_some(pointer);
     world_view::draw(play, art, frame, world_pointer);
@@ -59,8 +63,5 @@ pub fn draw(ui: &mut Ui, art: &Art, play: &mut PlayState, frame: &VirtualUi) {
     hud::draw_toolbar(ui, play);
     if let Some(step) = play.tutorial_step {
         overlays::help::draw_tutorial(ui, step);
-    }
-    if play.sim.colony.campaign.is_over() {
-        screens::draw_results(ui, art, play);
     }
 }

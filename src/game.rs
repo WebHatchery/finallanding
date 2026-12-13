@@ -41,6 +41,7 @@ impl Game {
                 _ => None,
             };
         let preferences = save::load_preferences();
+        macroquad_toolkit::settings::set_menu_style(crate::ui::theme::menu_style());
         macroquad_toolkit::menu::install(
             "finallanding",
             macroquad_toolkit::settings::SettingsFeatures {

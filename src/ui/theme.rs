@@ -44,6 +44,20 @@ pub const BAD: Color = rgb(226, 92, 80);
 pub const ROMANCE: Color = rgb(236, 120, 170);
 pub const SELECT: Color = rgb(255, 214, 120);
 
+/// Shared Pause and Settings use the same surfaces and type as the colony.
+pub fn menu_style() -> macroquad_toolkit::settings::MenuStyle {
+    macroquad_toolkit::settings::MenuStyle {
+        background: BACKGROUND,
+        card: PANEL_SOLID,
+        control: PANEL_RAISED,
+        control_hover: PANEL_HOVER,
+        edge: LINE_STRONG,
+        accent: ACCENT,
+        text: TEXT,
+        ..Default::default()
+    }
+}
+
 pub fn resource_color(resource: Resource) -> Color {
     match resource {
         Resource::Food => rgb(150, 200, 90),

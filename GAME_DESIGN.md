@@ -293,7 +293,7 @@ window (scale 0.67). Touch targets are at least 48 virtual pixels.
 | --- | --- | --- | --- | --- | --- |
 | Title | Start, continue or configure a run | Crash-site art and the menu | New Colony / Continue | Save summary | Settings |
 | Settings | Set display, master/effects volume or mute | Settings controls | Choose display mode or audio level | Saved values and browser fullscreen note | — |
-| New colony | Choose site, difficulty and seed | Site cards | Land | Site description and modifiers | Crew details until landing |
+| New colony | Choose a landing site and difficulty | Selected climate and risks | Land | Site names, difficulty, seed | Other sites’ details |
 | Observation | Who needs attention? | Survivors on the map | Tap a portrait to inspect needs and thoughts | Activity, mood, urgent warnings and one objective | Full checklist, beliefs, bonds and history |
 | Placement | Does this building fit here? | Ghost footprint on the map | Place / Cancel | Cost, requirements and blocking reason | Other categories |
 | Inspection | Understand a survivor or building | Inspector panel beside the map | Close or follow | Activity, mood, needs and thoughts | Mind, bonds, life story and chronicle |
@@ -302,7 +302,7 @@ window (scale 0.67). Touch targets are at least 48 virtual pixels.
 | Relations | Who is close or in conflict | Relationship web | Select a survivor | Opinion values and status | Thought history |
 | Chronicle | What happened and why | Daily entry list | Read and filter | Category filters | Older years via paging |
 | Divergence vote | Which future to propose | Three ending cards | Propose | Projected support per survivor | Capstone details |
-| Results | Review the ending | Epilogue | New Colony / Menu | Per-survivor fates | — |
+| Results | Read the outcome | Verdict and epilogue | New Colony or Title | Summary | Highlights and survivor fates on demand |
 
 Short procedural cues mark construction, discovery, major danger, season
 changes and campaign endings. The settings screen saves master/effects volume

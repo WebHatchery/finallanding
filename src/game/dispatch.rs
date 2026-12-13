@@ -236,6 +236,7 @@ fn play_action(
             play.tutorial_step = None;
             finish_tutorial(preferences);
         }
+        UiAction::FatesPage(page) => play.fates_page = page,
         UiAction::ToggleCamera => play.camera_open = !play.camera_open,
         UiAction::ToggleRoster => play.roster_open = !play.roster_open,
         UiAction::ToggleTracker => play.tracker_open = !play.tracker_open,

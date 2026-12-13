@@ -173,6 +173,10 @@ pub fn begin_scene(game: &mut Game, scene: &str) {
                 message: None,
             })
         }
+        "pause" => {
+            playing(game, played_to(1));
+            macroquad_toolkit::menu::open();
+        }
         "settings" => {
             game.screen = Screen::Title(TitleState {
                 has_save: false,
@@ -301,9 +305,11 @@ pub fn begin_scene(game: &mut Game, scene: &str) {
             let play = playing(game, sim);
             play.overlay = Some(Overlay::Council);
         }
-        "results" => {
-            let sim = played_to(500);
-            playing(game, sim);
+        "results" | "fates" => {
+            let play = playing(game, played_to(500));
+            if scene == "fates" {
+                play.fates_page = Some(0);
+            }
         }
         _ => eprintln!("unknown capture scene '{scene}'"),
     }
