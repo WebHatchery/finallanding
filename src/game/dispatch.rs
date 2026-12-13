@@ -161,6 +161,8 @@ fn play_action(
         }
         UiAction::CloseOverlay => play.overlay = None,
         UiAction::ToggleBuild => {
+            play.selection = None;
+            play.follow = false;
             play.build_open = !play.build_open;
             play.overlay = None;
             if !play.build_open {
@@ -183,6 +185,10 @@ fn play_action(
             }
         }
         UiAction::Select(selection) => {
+            if play.selection != Some(selection) {
+                play.inspector_tab = crate::ui::actions::InspectorTab::Needs;
+                play.follow = false;
+            }
             play.selection = Some(selection);
             play.overlay = None;
         }
@@ -227,6 +233,7 @@ fn play_action(
             play.tutorial_step = None;
             finish_tutorial(preferences);
         }
+        UiAction::ToggleRoster => play.roster_open = !play.roster_open,
         UiAction::ToggleTracker => play.tracker_open = !play.tracker_open,
         _ => {}
     }

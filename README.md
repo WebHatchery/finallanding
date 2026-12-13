@@ -70,7 +70,7 @@ visible control and keyboard shortcuts are only supplements.
 | Title | Start, continue, change display or quit | Crash-site art and the menu | New Colony / Continue | Save presence | Settings details |
 | Settings | Set volume or fullscreen | The shared toolkit settings page | Adjust a row, then Apply | Current values | — |
 | New colony | Choose site, difficulty and seed | Site cards | Land | Climate, plentiful and scarce resources, storms, ruins | Crew until landing |
-| Observation | Which pressure to address next | The colony map | Open a tool or tap something | Resources, date, weather, act objectives, alerts | Roster, tech tree, relations, chronicle |
+| Observation | Who needs attention? | Survivors on the map | Tap a portrait to inspect needs and thoughts | Activity, mood, urgent warnings and one objective | Full checklist, beliefs, bonds and history |
 | Placement | Does this building fit here? | Ghost footprint | Tap to place / Close | Cost and blocking reason at the pointer | Other categories |
 | Inspection | Why is this survivor doing that? | Inspector beside the map | Close or Follow | Goal, reason, plan steps, reasoning log, beliefs vs. reality | Needs, bonds, life story in tabs |
 | Research | Which technology next | Known technologies, laid out from what was found | Set as research focus | Cost, progress, inspiring species, prerequisites, unlocks, forks, native finds | Hidden and absent technologies |
@@ -85,7 +85,7 @@ population, mood, speed, help, menu) and a 76 px toolbar (Build, Colony,
 Research, People, Relations, Expeditions, Chronicle, Council; zoom,
 recenter and Settings) frame the map. Title and colony controls open the shared
 toolkit settings page (volume and fullscreen) over the current view.
-The act tracker and alerts sit at the upper left; the inspector opens at the
+The act tracker and alerts sit at the upper right; the inspector opens at the
 right only while something is selected; tools open as overlays that replace
 the map focus.
 

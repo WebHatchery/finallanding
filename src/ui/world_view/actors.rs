@@ -136,7 +136,7 @@ pub fn draw_agent(agent: &Agent, world: &World, time: f32, selected: bool) {
         center = point_center(fp) + vec2(offset, ((agent.id / 5) % 3) as f32 * 5.0 - 5.0);
     }
     let scale = if agent.is_child { 0.7 } else { 1.0 };
-    let radius = tile_size() * 0.32 * scale;
+    let radius = tile_size() * 0.38 * scale;
     let lift = bob(agent, time);
     let body = agent_color(agent);
     let alpha = if agent.inside.is_some() { 0.75 } else { 1.0 };
@@ -147,13 +147,6 @@ pub fn draw_agent(agent: &Agent, world: &World, time: f32, selected: bool) {
         radius * 0.45,
         0.0,
         Color::new(0.0, 0.0, 0.0, 0.35),
-    );
-    draw_circle_lines(
-        center.x,
-        center.y + radius * 0.9,
-        radius * 0.9,
-        2.0,
-        with_alpha(level_color(agent.mood), 0.8 * alpha),
     );
     let top = center.y - lift;
     draw_circle(center.x, top, radius, with_alpha(body, alpha));

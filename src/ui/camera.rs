@@ -38,7 +38,7 @@ impl WorldCamera {
     pub fn looking_at(tile: Tile) -> Self {
         Self {
             target: tile_center(tile),
-            zoom: 1.3,
+            zoom: 1.75,
         }
     }
 

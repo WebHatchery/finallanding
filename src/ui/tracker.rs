@@ -1,5 +1,5 @@
 //! The act tracker, contextual alerts, toasts and status flashes that sit
-//! over the map's upper-left and lower-left corners.
+//! over the map's upper-right and lower-right corners.
 
 use super::actions::{Overlay, Selection, UiAction};
 use super::context::*;
@@ -35,7 +35,7 @@ fn alert_text(key: &str, count: usize) -> String {
     fill_template(game_data().label(key), &[("count", &count.to_string())])
 }
 
-fn collect_alerts(play: &PlayState) -> Vec<Alert> {
+fn collect_alerts(play: &PlayState, showing_beds: bool) -> Vec<Alert> {
     let mut alerts = Vec::new();
     let sim = &play.sim;
     let mut person_alert =
@@ -57,7 +57,7 @@ fn collect_alerts(play: &PlayState) -> Vec<Alert> {
     });
     let beds: u32 = sim.world.built().map(|s| s.def().beds).sum();
     let present = sim.present().count() as u32;
-    if beds < present {
+    if beds < present && !showing_beds {
         alerts.push(Alert {
             text: alert_text("alert_beds", (present - beds) as usize),
             color: WARN,
@@ -76,17 +76,6 @@ fn collect_alerts(play: &PlayState) -> Vec<Alert> {
             text: game_data().label("alert_power").to_owned(),
             color: WARN,
             action: UiAction::ToggleBuild,
-        });
-    }
-    let research = &sim.colony.research;
-    if research.focus.is_none()
-        && research.active.is_none()
-        && !sim.colony.tree.available().is_empty()
-    {
-        alerts.push(Alert {
-            text: game_data().label("alert_research").to_owned(),
-            color: CYAN,
-            action: UiAction::Open(Overlay::Research),
         });
     }
     if let Some(call) = &sim.colony.expeditions.call {
@@ -115,52 +104,73 @@ fn collect_alerts(play: &PlayState) -> Vec<Alert> {
     alerts
 }
 
-fn draw_objectives(ui: &mut Ui, play: &PlayState, y: f32) -> f32 {
+const LEFT: f32 = VIRTUAL_WIDTH - TRACKER_WIDTH - PAD;
+
+fn draw_objectives(ui: &mut Ui, play: &PlayState, y: f32) -> (f32, bool) {
     let data = game_data();
     let campaign = &play.sim.colony.campaign;
     let Some(act) = data.act(campaign.act) else {
-        return y;
+        return (y, false);
     };
+    let objectives: Vec<_> = act
+        .objectives
+        .iter()
+        .map(|o| {
+            (
+                o,
+                campaign.is_complete(act.number, &o.id) || is_met(&play.sim, &o.kind),
+            )
+        })
+        .collect();
+    let done_count = objectives.iter().filter(|(_, done)| *done).count();
     let header = format!(
-        "{} {} · {}",
+        "{} {} · {}     {}/{}",
         data.label("act"),
         roman(act.number),
-        act.name.to_uppercase()
+        act.name,
+        done_count,
+        objectives.len()
     );
-    let header_rect = Rect::new(PAD, y, TRACKER_WIDTH, 40.0);
-    let mut height = 44.0;
-    if play.tracker_open {
-        height += act.objectives.len() as f32 * 30.0 + 8.0;
-    }
-    panel(Rect::new(PAD, y, TRACKER_WIDTH, height));
-    ui.block(Rect::new(PAD, y, TRACKER_WIDTH, height));
-    label(&header, PAD + 14.0, y + 10.0, TEXT_BODY, ACCENT);
+    let rows = if play.tracker_open {
+        objectives.len()
+    } else {
+        usize::from(done_count < objectives.len())
+    };
+    let height = 48.0 + rows as f32 * 32.0;
+    let rect = Rect::new(LEFT, y, TRACKER_WIDTH, height);
+    panel(rect);
+    label(&header, LEFT + 14.0, y + 10.0, TEXT_BODY, ACCENT);
     label_right(
         if play.tracker_open { "-" } else { "+" },
-        PAD + TRACKER_WIDTH - 14.0,
+        LEFT + TRACKER_WIDTH - 14.0,
         y + 8.0,
         TEXT_LARGE,
         TEXT_DIM,
     );
-    if ui.hit(header_rect) {
+    if ui.hit(rect) {
         ui.act(UiAction::ToggleTracker);
     }
-    if !play.tracker_open {
-        return y + height;
-    }
-    let mut row = y + 46.0;
-    for objective in &act.objectives {
-        let done =
-            campaign.is_complete(act.number, &objective.id) || is_met(&play.sim, &objective.kind);
+    let mut row = y + 42.0;
+    let mut showing_beds = false;
+    for (objective, done) in objectives
+        .into_iter()
+        .filter(|(_, done)| play.tracker_open || !done)
+        .take(rows)
+    {
+        showing_beds |= !done
+            && matches!(
+                objective.kind,
+                crate::data::campaign::ObjectiveKind::Beds { .. }
+            );
         let mark_color = if done { GOOD } else { TEXT_FAINT };
-        draw_rectangle_lines(PAD + 14.0, row + 4.0, 16.0, 16.0, 1.5, mark_color);
+        draw_rectangle_lines(LEFT + 14.0, row + 4.0, 16.0, 16.0, 1.5, mark_color);
         if done {
-            draw_rectangle(PAD + 18.0, row + 8.0, 8.0, 8.0, GOOD);
+            draw_rectangle(LEFT + 18.0, row + 8.0, 8.0, 8.0, GOOD);
         }
         let color = if done { TEXT_DIM } else { TEXT };
         label_fit(
             &objective.text,
-            PAD + 40.0,
+            LEFT + 40.0,
             row + 1.0,
             TRACKER_WIDTH - 140.0,
             TEXT_SMALL + 1.0,
@@ -169,15 +179,15 @@ fn draw_objectives(ui: &mut Ui, play: &PlayState, y: f32) -> f32 {
         if let Some(progress) = progress_text(&play.sim, &objective.kind) {
             label_right(
                 &progress,
-                PAD + TRACKER_WIDTH - 14.0,
+                LEFT + TRACKER_WIDTH - 14.0,
                 row + 1.0,
                 TEXT_SMALL,
                 TEXT_DIM,
             );
         }
-        row += 30.0;
+        row += 32.0;
     }
-    y + height
+    (y + height, showing_beds)
 }
 
 pub fn roman(number: u8) -> &'static str {
@@ -187,10 +197,13 @@ pub fn roman(number: u8) -> &'static str {
         .unwrap_or("")
 }
 
-pub fn draw_tracker(ui: &mut Ui, play: &PlayState) {
-    let mut y = draw_objectives(ui, play, TOP_BAR_HEIGHT + 12.0) + 10.0;
-    for alert in collect_alerts(play).into_iter().take(6) {
-        let rect = Rect::new(PAD, y, TRACKER_WIDTH, 38.0);
+pub fn draw_tracker(ui: &mut Ui, play: &PlayState) -> usize {
+    let (bottom, beds) = draw_objectives(ui, play, TOP_BAR_HEIGHT + 12.0);
+    let mut y = bottom + 10.0;
+    let alerts = collect_alerts(play, beds);
+    let remaining = 3usize.saturating_sub(alerts.len());
+    for alert in alerts.into_iter().take(3) {
+        let rect = Rect::new(LEFT, y, TRACKER_WIDTH, 46.0);
         let hovered = ui.hovered(rect);
         draw_rectangle(
             rect.x,
@@ -203,7 +216,7 @@ pub fn draw_tracker(ui: &mut Ui, play: &PlayState) {
         label_fit(
             &alert.text,
             rect.x + 14.0,
-            rect.y + 9.0,
+            rect.y + 12.0,
             rect.w - 24.0,
             TEXT_SMALL + 1.0,
             TEXT,
@@ -211,19 +224,21 @@ pub fn draw_tracker(ui: &mut Ui, play: &PlayState) {
         if ui.hit(rect) {
             ui.act(alert.action);
         }
-        y += 44.0;
+        y += 52.0;
     }
+    remaining
 }
 
-pub fn draw_toasts(ui: &mut Ui, play: &PlayState) {
+pub fn draw_toasts(ui: &mut Ui, play: &PlayState, limit: usize) {
     let mut y = VIRTUAL_HEIGHT - TOOLBAR_HEIGHT - 20.0;
     let width = 560.0;
-    for toast in play.toasts.iter().rev().take(4) {
+    for toast in play.toasts.iter().rev().take(limit) {
         let age = play.clock - toast.born;
         let alpha = (1.0 - (age - TOAST_SECONDS + 1.0).max(0.0)).clamp(0.0, 1.0);
-        let height = paragraph_height(&toast.text, width - 32.0, TEXT_SMALL + 1.0) + 18.0;
+        let height =
+            (paragraph_height(&toast.text, width - 32.0, TEXT_SMALL + 1.0) + 18.0).max(46.0);
         y -= height + 8.0;
-        let rect = Rect::new(PAD, y, width, height);
+        let rect = Rect::new(VIRTUAL_WIDTH - PAD - width, y, width, height);
         draw_rectangle(
             rect.x,
             rect.y,
@@ -256,7 +271,14 @@ pub fn draw_toasts(ui: &mut Ui, play: &PlayState) {
             let width = text_width(text, TEXT_BODY) + 40.0;
             let rect = Rect::new(
                 (VIRTUAL_WIDTH - width) * 0.5,
-                VIRTUAL_HEIGHT - TOOLBAR_HEIGHT - 70.0,
+                VIRTUAL_HEIGHT
+                    - TOOLBAR_HEIGHT
+                    - 70.0
+                    - if play.build_open {
+                        super::build_panel::drawer_rect().h
+                    } else {
+                        0.0
+                    },
                 width,
                 44.0,
             );

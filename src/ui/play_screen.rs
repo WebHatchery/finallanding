@@ -1,9 +1,9 @@
 //! Composes the colony view: world, HUD, inspector, drawers and overlays.
 
-use super::actions::Selection;
 use super::art::Art;
 use super::context::Ui;
 use super::inspector::inspector_rect;
+use super::roster;
 use super::theme::*;
 use super::{build_panel, hud, inspector, overlays, screens, tracker, world_view};
 use crate::state::play::PlayState;
@@ -21,7 +21,7 @@ pub fn is_over_fixed_ui(play: &PlayState, point: Vec2) -> bool {
     if play.build_open && build_panel::drawer_rect().contains(point) {
         return true;
     }
-    matches!(play.selection, Some(Selection::Agent(_))) && inspector_rect().contains(point)
+    play.selection.is_some() && inspector_rect().contains(point)
 }
 
 pub fn draw(ui: &mut Ui, art: &Art, play: &mut PlayState, frame: &VirtualUi) {
@@ -32,8 +32,15 @@ pub fn draw(ui: &mut Ui, art: &Art, play: &mut PlayState, frame: &VirtualUi) {
     if let Some(overlay) = play.overlay {
         overlays::draw(ui, art, play, overlay);
     } else {
-        tracker::draw_tracker(ui, play);
-        tracker::draw_toasts(ui, play);
+        if !play.build_open {
+            roster::draw(ui, art, play);
+        }
+        let limit = if play.selection.is_none() && !play.build_open {
+            tracker::draw_tracker(ui, play)
+        } else {
+            0
+        };
+        tracker::draw_toasts(ui, play, limit);
         if let Some(selection) = play.selection {
             inspector::draw(
                 ui,

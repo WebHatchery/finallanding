@@ -686,7 +686,7 @@
   {
    "id": "observe",
    "title": "Watch them think",
-   "body": "Tap a survivor to open their mind: what they believe, the goal they chose, and the plan they are following. Tap CLOSE or the map to dismiss it."
+   "body": "Tap a portrait to see needs and thoughts. Tap Mind for their plan or Bonds for relationships. Tap the same portrait again to find them. Tap CLOSE or the map to dismiss it."
   },
   {
    "id": "build",
@@ -701,7 +701,7 @@
   {
    "id": "goal",
    "title": "The first act",
-   "body": "The objectives in the top-left lead the campaign. Start with tents, a mess hall and a solar array. Use the speed buttons at top-right; tap pause any time."
+   "body": "Tap the act at the upper right to see all objectives. Start with tents, a mess hall and a solar array. Use the speed buttons at top-right; tap pause any time."
   }
  ],
  "help": [

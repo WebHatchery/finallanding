@@ -294,7 +294,7 @@ window (scale 0.67). Touch targets are at least 48 virtual pixels.
 | Title | Start, continue or configure a run | Crash-site art and the menu | New Colony / Continue | Save summary | Settings |
 | Settings | Set display, master/effects volume or mute | Settings controls | Choose display mode or audio level | Saved values and browser fullscreen note | — |
 | New colony | Choose site, difficulty and seed | Site cards | Land | Site description and modifiers | Crew details until landing |
-| Observation | Which pressure to address next | The colony map | Open a tool or select something | Resources, date, act objectives, active alerts | Roster, tech tree, relations, chronicle |
+| Observation | Who needs attention? | Survivors on the map | Tap a portrait to inspect needs and thoughts | Activity, mood, urgent warnings and one objective | Full checklist, beliefs, bonds and history |
 | Placement | Does this building fit here? | Ghost footprint on the map | Place / Cancel | Cost, requirements and blocking reason | Other categories |
 | Inspection | Understand a survivor or building | Inspector panel beside the map | Close or follow | Mind: goal, plan, beliefs; needs; relations | Full history in chronicle |
 | Research | Which technology next | Tech tree overlay | Set focus | Cost, unlocks, prerequisites, forks, inspiring species, native finds | Hidden and absent technologies |
@@ -311,6 +311,6 @@ player's first input.
 
 Layout at 1920×1080: a 56 px top bar (date, resources, speed, menu) and a
 76 px bottom toolbar frame the world. The act tracker and alerts sit in the
-upper-left corner over the map; the inspector slides in on the right (460 px)
+upper-right corner over the map; the inspector slides in on the right (460 px)
 only while something is selected. Research, Colonists, Relations, Expeditions,
 Policies and Chronicle open as overlays that replace the map focus.

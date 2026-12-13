@@ -13,6 +13,7 @@ pub mod inspector;
 pub mod inspector_agent;
 pub mod overlays;
 pub mod play_screen;
+mod roster;
 pub mod screens;
 pub mod theme;
 pub mod tracker;

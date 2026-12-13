@@ -173,6 +173,7 @@ fn draw_world_layers(play: &PlayState, art: &Art, pointer_tile: Option<Tile>) {
             actors::draw_agent_overlay(agent, &play.sim.agents);
         }
     }
+    let mut sleepers = std::collections::HashSet::new();
     for agent in play
         .sim
         .agents
@@ -180,6 +181,15 @@ fn draw_world_layers(play: &PlayState, art: &Art, pointer_tile: Option<Tile>) {
         .filter(|a| a.is_present() && visible(a.tile))
     {
         let selected = play.selection == Some(Selection::Agent(agent.id));
+        if agent.activity == crate::agents::Activity::Sleeping {
+            let bed = agent
+                .inside
+                .and_then(|id| world.structure(id))
+                .map_or(agent.tile, |s| s.footprint.origin);
+            if !sleepers.insert(bed) && !selected {
+                continue;
+            }
+        }
         actors::draw_agent(agent, world, time, selected);
     }
     for creature in world.creatures.iter().filter(|c| visible(c.tile)) {
@@ -257,7 +267,7 @@ fn draw_labels(play: &PlayState, pointer_tile: Option<Tile>) {
     for structure in play.sim.world.structures.iter() {
         let selected = play.selection == Some(Selection::Structure(structure.id));
         let hovered = pointer_tile.is_some_and(|t| structure.footprint.contains(t));
-        if zoom < 1.7 && !selected && !hovered {
+        if !selected && !hovered {
             continue;
         }
         let s = tile_size();
@@ -293,7 +303,7 @@ fn draw_labels(play: &PlayState, pointer_tile: Option<Tile>) {
         .filter(|a| a.is_present() && a.inside.is_none())
     {
         let selected = play.selection == Some(Selection::Agent(agent.id));
-        if zoom < 1.5 && !selected {
+        if !selected && pointer_tile != Some(agent.tile) {
             continue;
         }
         let at = play
