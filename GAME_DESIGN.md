@@ -297,12 +297,13 @@ window (scale 0.67). Touch targets are at least 48 virtual pixels.
 | Observation | Who needs attention? | Survivors on the map | Tap a portrait to inspect needs and thoughts | Activity, mood, urgent warnings and one objective | Full checklist, beliefs, bonds and history |
 | Placement | Does this building fit here? | Ghost footprint on the map | Place / Cancel | Cost, requirements and blocking reason | Other categories |
 | Inspection | Understand a survivor or building | Inspector panel beside the map | Close or follow | Activity, mood, needs and thoughts | Mind, bonds, life story and chronicle |
+| Colony | Which pressure to address | Selected work, policy or supply page | Adjust priorities or policies | Prerequisites and effects | Colony record |
 | Research | Which technology next | Tech tree overlay | Set focus | Cost, unlocks, prerequisites, forks, inspiring species, native finds | Hidden and absent technologies |
-| Expeditions | Where to send people | Site list | Call for volunteers | Danger, duration, rewards | Results until return |
+| Expeditions | Where to call for volunteers | Selected destination | Call for volunteers | Duration, danger, rewards and party status | Earlier reports |
 | People | Who needs attention? | Portraits and current goals | Inspect a survivor | Mood, activity, location and danger | Skills, traits and history |
 | Relations | Who is close or in conflict | Relationship web | Select a survivor | Opinion values and status | Thought history |
 | Chronicle | What happened and why | Daily entry list | Read and filter | Category filters | Older years via paging |
-| Divergence vote | Which future to propose | Three ending cards | Propose | Projected support per survivor | Capstone details |
+| Divergence vote | Which future to propose | Selected proposal | Propose this future | Support, capstone and dissent | Other proposals |
 | Results | Read the outcome | Verdict and epilogue | New Colony or Title | Summary | Highlights and survivor fates on demand |
 
 Short procedural cues mark construction, discovery, major danger, season

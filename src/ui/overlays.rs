@@ -30,6 +30,19 @@ pub fn overlay_rect() -> Rect {
 
 fn bounds(play: &PlayState, overlay: Overlay) -> Rect {
     let mut rect = overlay_rect();
+    let size = match overlay {
+        Overlay::Colony => Some((1210.0, 716.0)),
+        Overlay::Council => Some((1480.0, 850.0)),
+        Overlay::Expeditions if !play.sim.world.built().any(|s| s.def().expedition) => {
+            Some((1000.0, 254.0))
+        }
+        Overlay::Expeditions if expeditions::has_updates(play) => Some((1690.0, 806.0)),
+        Overlay::Expeditions => Some((1160.0, 700.0)),
+        _ => None,
+    };
+    if let Some((w, h)) = size {
+        rect = Rect::new(rect.center().x - w * 0.5, rect.center().y - h * 0.5, w, h);
+    }
     if overlay == Overlay::Colonists {
         let count = play.sim.agents.len();
         let rows = count.clamp(1, 12).div_ceil(3);
@@ -38,6 +51,26 @@ fn bounds(play: &PlayState, overlay: Overlay) -> Rect {
         rect.h = height;
     }
     rect
+}
+
+/// The left column chooses what the adjacent panel explains.
+pub(super) fn choice(ui: &mut Ui, rect: Rect, name: &str, selected: bool, action: UiAction) {
+    ui.action_button(
+        rect,
+        name,
+        if selected {
+            Tone::Selected
+        } else {
+            Tone::Normal
+        },
+        true,
+        action,
+    );
+}
+
+pub(super) fn inset(rect: Rect) -> Rect {
+    panel_solid(rect);
+    Rect::new(rect.x + 24.0, rect.y + 24.0, rect.w - 48.0, rect.h - 48.0)
 }
 
 /// Draw the shared frame and return the content area.

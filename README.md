@@ -73,12 +73,13 @@ visible control and keyboard shortcuts are only supplements.
 | Observation | Who needs attention? | Survivors on the map | Tap a portrait to inspect needs and thoughts | Activity, mood, urgent warnings and one objective | Full checklist, beliefs, bonds and history |
 | Placement | Does this building fit here? | Ghost footprint | Tap to place / Close | Cost and blocking reason at the pointer | Other categories |
 | Inspection | Why is this survivor doing that? | Inspector beside the map | Close or Follow | Activity, mood, needs and thoughts | Mind, bonds and life story in tabs |
+| Colony | Which pressure to address | Selected work, policy or supply page | Adjust priorities or policies | Prerequisites and effects | Colony record |
 | Research | Which technology next | Known technologies, laid out from what was found | Set as research focus | Cost, progress, inspiring species, prerequisites, unlocks, forks, native finds | Hidden and absent technologies |
-| Expeditions | Where to send people | Site list | Call for volunteers | Danger, duration, yield, rewards | Results until return |
+| Expeditions | Where to call for volunteers | Selected destination | Call for volunteers | Duration, danger, rewards and party status | Earlier reports |
 | People | Who needs attention? | Portraits and current goals | Inspect a survivor | Mood, activity, location and danger | Skills, traits and history |
 | Relations | Who is close or in conflict | Relationship web | Tap a survivor | Two-sided opinions | Thought history |
 | Chronicle | What happened and why | Daily reports and entries | Filter / page | Category, day | Older entries via paging |
-| Council (Act IV) | Which future to propose | Three ending cards | Propose this future | Projected support, champions, opponents | Capstone details |
+| Council | Which future to propose | Selected proposal | Propose this future | Support, capstone and dissent | Other proposals |
 | Results | Read the outcome | Verdict and epilogue | New Colony or Title | Summary | Highlights and survivor fates on demand |
 
 The map opens close to the wreck. The left column shows up to eleven survivors

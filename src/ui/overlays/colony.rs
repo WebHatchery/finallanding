@@ -17,7 +17,7 @@ fn priorities(ui: &mut Ui, play: &PlayState, x: f32, mut y: f32) {
         data.label("work_priorities_help"),
         x,
         y,
-        560.0,
+        690.0,
         TEXT_SMALL,
         TEXT_DIM,
     );
@@ -121,6 +121,7 @@ fn policies(ui: &mut Ui, play: &PlayState, x: f32, mut y: f32, width: f32) {
 fn stores(play: &PlayState, x: f32, mut y: f32, width: f32) {
     let data = game_data();
     let colony = &play.sim.colony;
+    let top = y;
     let capacity = play.sim.world.storage_capacity();
     heading(data.label("stores"), x, y);
     label_right(
@@ -133,12 +134,12 @@ fn stores(play: &PlayState, x: f32, mut y: f32, width: f32) {
     y += 30.0;
     for resource in Resource::ALL {
         let amount = colony.stock.get(resource);
-        draw_rectangle(x, y + 6.0, 12.0, 12.0, resource_color(resource));
-        label(data.label(resource.key()), x + 22.0, y, TEXT_BODY, TEXT);
+        label(data.label(resource.key()), x, y, TEXT_BODY, TEXT);
         label_right(&format!("{amount:.0}"), x + width, y, TEXT_BODY, TEXT);
         y += 32.0;
     }
-    y += 16.0;
+    let x = x + width + 72.0;
+    y = top;
     heading(data.label("power"), x, y);
     y += 30.0;
     let power = &colony.power;
@@ -151,7 +152,11 @@ fn stores(play: &PlayState, x: f32, mut y: f32, width: f32) {
         label_right(&format!("{value:.0}"), x + width, y, TEXT_BODY, TEXT);
         y += 30.0;
     }
-    y += 16.0;
+}
+
+fn record(play: &PlayState, x: f32, mut y: f32, width: f32) {
+    let data = game_data();
+    let colony = &play.sim.colony;
     heading(data.label("colony_record"), x, y);
     y += 30.0;
     let stats = &colony.stats;
@@ -170,8 +175,32 @@ fn stores(play: &PlayState, x: f32, mut y: f32, width: f32) {
     }
 }
 
+pub const STORES: usize = 2;
+
 pub fn draw(ui: &mut Ui, play: &PlayState, content: Rect) {
-    priorities(ui, play, content.x, content.y);
-    policies(ui, play, content.x + 620.0, content.y, 700.0);
-    stores(play, content.x + content.w - 420.0, content.y, 400.0);
+    for (index, key) in ["work_priorities", "policies", "stores", "colony_record"]
+        .iter()
+        .enumerate()
+    {
+        let rect = Rect::new(content.x, content.y + index as f32 * 72.0, 316.0, 60.0);
+        super::choice(
+            ui,
+            rect,
+            game_data().label(key),
+            play.panel_index == index,
+            UiAction::PanelIndex(index),
+        );
+    }
+    let area = super::inset(Rect::new(
+        content.x + 344.0,
+        content.y,
+        content.w - 344.0,
+        content.h,
+    ));
+    match play.panel_index {
+        1 => policies(ui, play, area.x, area.y, area.w),
+        STORES => stores(play, area.x, area.y, (area.w - 72.0) * 0.5),
+        3 => record(play, area.x, area.y, area.w),
+        _ => priorities(ui, play, area.x, area.y),
+    }
 }

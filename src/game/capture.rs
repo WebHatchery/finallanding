@@ -284,6 +284,25 @@ pub fn begin_scene(game: &mut Game, scene: &str) {
             play.tool = Some("survival_tent".into());
             play.build_category = crate::data::BuildingCategory::Shelter;
         }
+        "stores" | "policies" | "record" => {
+            let play = playing(game, played_to(14));
+            play.overlay = Some(Overlay::Colony);
+            play.panel_index = match scene {
+                "policies" => 1,
+                "stores" => 2,
+                _ => 3,
+            };
+        }
+        "volunteers" => {
+            let mut sim = played_to(90);
+            if let Some(site) = crate::sim::expeditions::available_sites(&sim).first() {
+                crate::sim::expeditions::open_call(&mut sim, &site.id);
+            }
+            playing(game, sim).overlay = Some(Overlay::Expeditions);
+        }
+        "gate" => {
+            playing(game, played_to(1)).overlay = Some(Overlay::Expeditions);
+        }
         "crew_late" => {
             let play = playing(game, played_to(300));
             play.overlay = Some(Overlay::Colonists);

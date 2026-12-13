@@ -23,95 +23,94 @@ fn danger_color(danger: f32) -> Color {
 
 fn sites(ui: &mut Ui, play: &PlayState, rect: Rect) {
     let data = game_data();
-    let has_gate = play.sim.world.built().any(|s| s.def().expedition);
-    let busy = play.sim.colony.expeditions.call.is_some();
-    heading(data.label("sites"), rect.x, rect.y);
-    if !has_gate {
-        paragraph(
-            data.label("needs_gate"),
+    let sites = available_sites(&play.sim);
+    let Some(site) = sites
+        .iter()
+        .find(|s| Some(s.id.as_str()) == play.destination.as_deref())
+        .or(sites.first())
+    else {
+        label(
+            data.label("nothing_recorded"),
             rect.x,
-            rect.y + 30.0,
-            rect.w,
+            rect.y,
             TEXT_BODY,
-            WARN,
+            TEXT_DIM,
         );
         return;
+    };
+    heading(data.label("sites"), rect.x, rect.y);
+    for (index, option) in sites.iter().enumerate() {
+        let row = Rect::new(rect.x, rect.y + 36.0 + index as f32 * 65.0, 316.0, 54.0);
+        super::choice(
+            ui,
+            row,
+            &option.name,
+            site.id == option.id,
+            UiAction::Destination(option.id.clone()),
+        );
     }
-    let mut y = rect.y + 30.0;
-    for site in available_sites(&play.sim) {
-        let card = Rect::new(rect.x, y, rect.w, 118.0);
-        panel_solid(card);
-        label(&site.name, card.x + 16.0, card.y + 10.0, TEXT_LARGE, TEXT);
-        let freshness = play.sim.colony.expeditions.reward_factor(&site.id);
-        let danger = fill_template(
-            data.label("danger"),
-            &[("percent", &format!("{:.0}", site.danger * 100.0))],
-        );
-        label(
-            &danger,
-            card.x + 16.0,
-            card.y + 44.0,
-            TEXT_SMALL,
-            danger_color(site.danger),
-        );
-        let days = fill_template(
-            data.label("days"),
-            &[("days", &format!("{:.1}", site.days))],
-        );
-        label(&days, card.x + 150.0, card.y + 44.0, TEXT_SMALL, TEXT_DIM);
-        let yield_text = fill_template(
-            data.label("yield"),
-            &[("percent", &format!("{:.0}", freshness * 100.0))],
-        );
-        label(
-            &yield_text,
-            card.x + 260.0,
-            card.y + 44.0,
-            TEXT_SMALL,
-            if freshness > 0.6 { TEXT_DIM } else { WARN },
-        );
-        let mut rewards: Vec<String> = site
-            .rewards
-            .iter()
-            .map(|(r, _)| data.label(r.key()).to_owned())
-            .collect();
-        if site.relics > 0.0 {
-            rewards.push(data.label("relics").to_owned());
-        }
-        if site.recruits {
-            rewards.push(data.label("survivors").to_owned());
-        }
-        if site.reveals_tech {
-            rewards.push(data.label("knowledge").to_owned());
-        }
-        label_fit(
-            &rewards.join(" · "),
-            card.x + 16.0,
-            card.y + 70.0,
-            card.w - 260.0,
-            TEXT_SMALL,
-            CYAN,
-        );
-        label_fit(
-            &site.description,
-            card.x + 16.0,
-            card.y + 92.0,
-            card.w - 260.0,
-            TEXT_SMALL - 1.0,
-            TEXT_FAINT,
-        );
-        let button = Rect::new(card.x + card.w - 230.0, card.y + 34.0, 214.0, 50.0);
+    let card = super::inset(Rect::new(rect.x + 342.0, rect.y, rect.w - 342.0, rect.h));
+    label(&site.name, card.x, card.y, TEXT_HEADING, TEXT);
+    let y = card.y + 56.0;
+    paragraph(&site.description, card.x, y, card.w, TEXT_BODY, TEXT_DIM);
+    let freshness = play.sim.colony.expeditions.reward_factor(&site.id);
+    let danger = fill_template(
+        data.label("danger"),
+        &[("percent", &format!("{:.0}", site.danger * 100.0))],
+    );
+    label(
+        &danger,
+        card.x,
+        y + 120.0,
+        TEXT_LARGE,
+        danger_color(site.danger),
+    );
+    let days = fill_template(
+        data.label("days"),
+        &[("days", &format!("{:.1}", site.days))],
+    );
+    label(&days, card.x + 210.0, y + 120.0, TEXT_LARGE, TEXT);
+    let yield_text = fill_template(
+        data.label("yield"),
+        &[("percent", &format!("{:.0}", freshness * 100.0))],
+    );
+    label(
+        &yield_text,
+        card.x,
+        y + 202.0,
+        TEXT_BODY,
+        if freshness > 0.6 { TEXT } else { WARN },
+    );
+    let mut rewards: Vec<String> = site
+        .rewards
+        .iter()
+        .map(|(r, _)| data.label(r.key()).to_owned())
+        .collect();
+    if site.relics > 0.0 {
+        rewards.push(data.label("relics").to_owned());
+    }
+    if site.recruits {
+        rewards.push(data.label("survivors").to_owned());
+    }
+    if site.reveals_tech {
+        rewards.push(data.label("knowledge").to_owned());
+    }
+    paragraph(
+        &rewards.join(" · "),
+        card.x,
+        y + 242.0,
+        card.w,
+        TEXT_BODY,
+        CYAN,
+    );
+    if play.sim.colony.expeditions.call.is_none() {
         ui.action_button(
-            button,
+            Rect::new(card.x, card.bottom() - 56.0, card.w, 56.0),
             data.label("call_volunteers"),
             Tone::Primary,
-            !busy,
+            true,
             UiAction::Command(Command::OpenExpedition(site.id.clone())),
         );
-        y += 128.0;
-        if y > rect.y + rect.h - 120.0 {
-            break;
-        }
     }
 }
 
@@ -192,10 +191,13 @@ fn status(ui: &mut Ui, play: &PlayState, rect: Rect) {
         y += 30.0;
     }
     y += 20.0;
+    if expeditions.reports.is_empty() {
+        return;
+    }
     heading(data.label("reports"), rect.x, y);
     y += 30.0;
     for report in expeditions.reports.iter().rev() {
-        if y > rect.y + rect.h - 40.0 {
+        if y + paragraph_height(&report.summary, rect.w - 80.0, TEXT_SMALL) > rect.bottom() {
             break;
         }
         label(
@@ -216,8 +218,28 @@ fn status(ui: &mut Ui, play: &PlayState, rect: Rect) {
     }
 }
 
+pub(super) fn has_updates(play: &PlayState) -> bool {
+    let trips = &play.sim.colony.expeditions;
+    trips.call.is_some() || !trips.active.is_empty() || !trips.reports.is_empty()
+}
+
 pub fn draw(ui: &mut Ui, play: &PlayState, content: Rect) {
-    let split = content.w * 0.56;
+    if !play.sim.world.built().any(|s| s.def().expedition) {
+        paragraph(
+            game_data().label("needs_gate"),
+            content.x,
+            content.y + 20.0,
+            content.w,
+            TEXT_LARGE,
+            WARN,
+        );
+        return;
+    }
+    if !has_updates(play) {
+        sites(ui, play, content);
+        return;
+    }
+    let split = content.w * 0.59;
     sites(
         ui,
         play,

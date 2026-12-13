@@ -64,6 +64,8 @@ pub enum UiAction {
     JumpTo(Tile),
     ChronicleFilter(Option<Category>),
     ChronicleDay(Option<u32>),
+    PanelIndex(usize),
+    Destination(String),
     Scroll(f32),
     FocusTech(String),
     RelationFocus(Option<AgentId>),

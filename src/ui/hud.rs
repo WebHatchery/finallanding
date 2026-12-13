@@ -35,7 +35,10 @@ fn draw_resources(ui: &mut Ui, play: &PlayState) {
         let color = if ui.hovered(rect) { ACCENT } else { TEXT };
         label_fit(&text, x + 12.0, 17.0, 150.0, TEXT_BODY, color);
         if ui.hit(rect) {
-            ui.act(UiAction::Open(Overlay::Colony));
+            if play.overlay != Some(Overlay::Colony) {
+                ui.act(UiAction::Open(Overlay::Colony));
+            }
+            ui.act(UiAction::PanelIndex(super::overlays::colony::STORES));
         }
         x += rect.w;
     }
@@ -57,7 +60,10 @@ fn draw_resources(ui: &mut Ui, play: &PlayState) {
         };
         label_fit(&text, x + 12.0, 17.0, 186.0, TEXT_BODY, color);
         if ui.hit(rect) {
-            ui.act(UiAction::Open(Overlay::Colony));
+            if play.overlay != Some(Overlay::Colony) {
+                ui.act(UiAction::Open(Overlay::Colony));
+            }
+            ui.act(UiAction::PanelIndex(super::overlays::colony::STORES));
         }
     }
 }

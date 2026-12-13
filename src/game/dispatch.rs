@@ -155,6 +155,7 @@ fn play_action(
             } else {
                 Some(overlay)
             };
+            play.panel_index = 0;
             play.scroll = 0.0;
             play.build_open = false;
             play.tool = None;
@@ -220,6 +221,11 @@ fn play_action(
             play.chronicle_day = day;
             play.scroll = 0.0;
         }
+        UiAction::PanelIndex(index) => {
+            play.panel_index = index;
+            play.scroll = 0.0;
+        }
+        UiAction::Destination(site) => play.destination = Some(site),
         UiAction::Scroll(amount) => play.scroll = (play.scroll + amount).max(0.0),
         UiAction::FocusTech(id) => play.tech_focus = Some(id),
         UiAction::RelationFocus(id) => play.relation_focus = id,
