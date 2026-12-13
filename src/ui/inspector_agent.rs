@@ -17,14 +17,6 @@ fn header(art: &Art, sim: &Sim, agent: &Agent, rect: Rect) -> f32 {
         agent.hue,
         Rect::new(rect.x + 14.0, rect.y + 14.0, 96.0, 96.0),
     );
-    draw_rectangle_lines(
-        rect.x + 14.0,
-        rect.y + 14.0,
-        96.0,
-        96.0,
-        1.5,
-        level_color(agent.mood),
-    );
     let x = rect.x + 124.0;
     label_fit(
         &agent.name(),
@@ -47,40 +39,51 @@ fn header(art: &Art, sim: &Sim, agent: &Agent, rect: Rect) -> f32 {
         TEXT_SMALL,
         TEXT_DIM,
     );
-    label(data.label("mood"), x, rect.y + 70.0, TEXT_SMALL, TEXT_DIM);
-    meter(
-        Rect::new(x + 60.0, rect.y + 76.0, rect.w - 210.0, 8.0),
-        agent.mood / 100.0,
-        level_color(agent.mood),
-    );
-    label_right(
-        &format!("{:.0}", agent.mood),
-        rect.x + rect.w - 14.0,
-        rect.y + 68.0,
-        TEXT_BODY,
-        level_color(agent.mood),
-    );
-    let activity = data.label(agent.activity.label_key());
-    let status = match &agent.life {
-        crate::agents::LifeState::Away { .. } => data.label("away").to_owned(),
-        _ => activity.to_owned(),
+    let mood = format!("{} {:.0}", data.label("mood"), agent.mood);
+    label(&mood, x, rect.y + 70.0, TEXT_SMALL, level_color(agent.mood));
+    let status = if !agent.is_present() {
+        data.label("away").to_owned()
+    } else {
+        let activity = data.label(agent.activity.label_key());
+        agent
+            .inside
+            .and_then(|id| sim.world.structure(id))
+            .map_or_else(
+                || activity.to_owned(),
+                |place| format!("{} · {}", activity, place.def().name),
+            )
     };
-    label(&status, x, rect.y + 90.0, TEXT_SMALL, CYAN);
-    let mut chip_x = rect.x + 14.0;
-    for trait_id in &agent.traits {
-        if let Some(def) = data.trait_def(trait_id) {
-            chip_x += chip(chip_x, rect.y + 120.0, &def.name, ACCENT) + 6.0;
-        }
-    }
-    if let Some(partner) = agent.partner.and_then(|p| sim.agent(p)) {
-        chip(
-            chip_x,
-            rect.y + 120.0,
-            &format!("    {}", partner.given_name),
+    label_fit(&status, x, rect.y + 92.0, rect.w - 140.0, TEXT_SMALL, CYAN);
+    let traits: Vec<_> = agent
+        .traits
+        .iter()
+        .filter_map(|t| data.trait_def(t))
+        .map(|t| t.name.as_str())
+        .collect();
+    let partner = agent.partner.and_then(|p| sim.agent(p));
+    let right = rect.right() - 14.0;
+    let reserved = if let Some(other) = partner {
+        let w = text_width(&other.given_name, TEXT_SMALL);
+        icon_heart(right - w - 21.0, rect.y + 124.0, 14.0, ROMANCE);
+        label_right(
+            &other.given_name,
+            right,
+            rect.y + 122.0,
+            TEXT_SMALL,
             ROMANCE,
         );
-        icon_heart(chip_x + 7.0, rect.y + 126.0, 13.0, ROMANCE);
-    }
+        w + 32.0
+    } else {
+        0.0
+    };
+    label_fit(
+        &traits.join(" · "),
+        rect.x + 14.0,
+        rect.y + 122.0,
+        rect.w - 28.0 - reserved,
+        TEXT_SMALL,
+        ACCENT,
+    );
     rect.y + 156.0
 }
 
@@ -346,7 +349,14 @@ fn needs_tab(agent: &Agent, rect: Rect, mut y: f32) {
     }
 }
 
-fn bonds_tab(ui: &mut Ui, sim: &Sim, agent: &Agent, rect: Rect, mut y: f32) {
+fn bonds_tab(
+    ui: &mut Ui,
+    play: &crate::state::play::PlayState,
+    agent: &Agent,
+    rect: Rect,
+    mut y: f32,
+) {
+    let sim = &play.sim;
     let data = game_data();
     let x = rect.x + 14.0;
     let width = rect.w - 28.0;
@@ -364,11 +374,28 @@ fn bonds_tab(ui: &mut Ui, sim: &Sim, agent: &Agent, rect: Rect, mut y: f32) {
     if relations.is_empty() {
         label(data.label("no_bonds"), x, y, TEXT_BODY, TEXT_DIM);
     }
-    for (other, relation) in relations {
-        if y > rect.y + rect.h - 40.0 {
-            break;
-        }
-        let row = Rect::new(x, y, width, 34.0);
+    const PAGE: usize = 11;
+    let last = relations.len().saturating_sub(1) / PAGE;
+    let page = play.bonds_page.min(last);
+    if last > 0 {
+        let bottom = rect.bottom() - 56.0;
+        ui.action_button(
+            Rect::new(x, bottom, 134.0, 46.0),
+            data.label("back"),
+            Tone::Quiet,
+            page > 0,
+            UiAction::BondsPage(page.saturating_sub(1)),
+        );
+        ui.action_button(
+            Rect::new(x + 144.0, bottom, 134.0, 46.0),
+            data.label("next"),
+            Tone::Quiet,
+            page < last,
+            UiAction::BondsPage(page + 1),
+        );
+    }
+    for (other, relation) in relations.into_iter().skip(page * PAGE).take(PAGE) {
+        let row = Rect::new(x, y - 6.0, width, 46.0);
         if ui.hovered(row) {
             draw_rectangle(row.x, row.y, row.w, row.h, PANEL_HOVER);
         }
@@ -388,18 +415,8 @@ fn bonds_tab(ui: &mut Ui, sim: &Sim, agent: &Agent, rect: Rect, mut y: f32) {
                 opinion_color(relation.opinion)
             },
         );
-        let bar = Rect::new(x + 268.0, y + 14.0, width - 320.0, 6.0);
-        draw_rectangle(bar.x, bar.y, bar.w, bar.h, Color::new(1.0, 1.0, 1.0, 0.07));
-        let mid = bar.x + bar.w * 0.5;
-        let extent = bar.w * 0.5 * (relation.opinion / 100.0);
-        let (start, length) = if extent >= 0.0 {
-            (mid, extent)
-        } else {
-            (mid + extent, -extent)
-        };
-        draw_rectangle(start, bar.y, length, bar.h, opinion_color(relation.opinion));
         if relation.romance > 20.0 {
-            icon_heart(x + width - 44.0, y + 10.0, 13.0, ROMANCE);
+            icon_heart(x + width - 80.0, y + 10.0, 13.0, ROMANCE);
         }
         label_right(
             &format!("{:+.0}", relation.opinion),
@@ -411,7 +428,7 @@ fn bonds_tab(ui: &mut Ui, sim: &Sim, agent: &Agent, rect: Rect, mut y: f32) {
         if ui.hit(row) {
             ui.act(UiAction::Select(Selection::Agent(other.id)));
         }
-        y += 36.0;
+        y += 48.0;
     }
 }
 
@@ -432,11 +449,6 @@ fn life_tab(agent: &Agent, rect: Rect, mut y: f32) {
         if passion {
             icon_star(x + 132.0, y + 5.0, 14.0, ACCENT);
         }
-        meter(
-            Rect::new(x + 160.0, y + 9.0, width - 210.0, 10.0),
-            level as f32 / 20.0,
-            CYAN,
-        );
         label_right(&level.to_string(), x + width, y, TEXT_BODY, TEXT_DIM);
         y += 32.0;
     }
@@ -493,12 +505,13 @@ fn life_tab(agent: &Agent, rect: Rect, mut y: f32) {
 pub fn draw(
     ui: &mut Ui,
     art: &Art,
-    sim: &Sim,
+    play: &crate::state::play::PlayState,
     agent: &Agent,
-    tab: InspectorTab,
-    following: bool,
     rect: Rect,
 ) {
+    let sim = &play.sim;
+    let tab = play.inspector_tab;
+    let following = play.follow;
     let data = game_data();
     let y = header(art, sim, agent, rect);
     let y = tabs(ui, tab, rect, y);
@@ -506,7 +519,7 @@ pub fn draw(
     match tab {
         InspectorTab::Mind => mind_tab(sim, agent, content, y),
         InspectorTab::Needs => needs_tab(agent, content, y),
-        InspectorTab::Bonds => bonds_tab(ui, sim, agent, content, y),
+        InspectorTab::Bonds => bonds_tab(ui, play, agent, content, y),
         InspectorTab::Life => life_tab(agent, content, y),
     }
     let footer_y = rect.y + rect.h - 58.0;
@@ -519,7 +532,7 @@ pub fn draw(
         Rect::new(rect.x + 14.0, footer_y, 200.0, 46.0),
         data.label("follow"),
         follow_tone,
-        true,
+        agent.is_present(),
         UiAction::ToggleFollow,
     );
     ui.action_button(

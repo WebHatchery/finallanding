@@ -187,28 +187,6 @@ pub fn meter(rect: Rect, fraction: f32, color: Color) {
     );
 }
 
-/// A small coloured chip with text.
-pub fn chip(x: f32, y: f32, text: &str, color: Color) -> f32 {
-    let width = text_width(text, TEXT_SMALL) + 16.0;
-    draw_rectangle(
-        x,
-        y,
-        width,
-        26.0,
-        Color::new(color.r, color.g, color.b, 0.16),
-    );
-    draw_rectangle_lines(
-        x,
-        y,
-        width,
-        26.0,
-        1.0,
-        Color::new(color.r, color.g, color.b, 0.55),
-    );
-    label(text, x + 8.0, y + 3.0, TEXT_SMALL, color);
-    width
-}
-
 pub fn divider(x: f32, y: f32, width: f32) {
     draw_line(x, y, x + width, y, 1.0, LINE);
 }

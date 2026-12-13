@@ -186,6 +186,7 @@ fn play_action(
         }
         UiAction::Select(selection) => {
             if play.selection != Some(selection) {
+                play.bonds_page = 0;
                 play.inspector_tab = crate::ui::actions::InspectorTab::Needs;
                 play.follow = false;
             }
@@ -236,6 +237,7 @@ fn play_action(
             play.tutorial_step = None;
             finish_tutorial(preferences);
         }
+        UiAction::BondsPage(page) => play.bonds_page = page,
         UiAction::FatesPage(page) => play.fates_page = page,
         UiAction::ToggleCamera => play.camera_open = !play.camera_open,
         UiAction::ToggleRoster => play.roster_open = !play.roster_open,

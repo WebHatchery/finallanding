@@ -1,6 +1,6 @@
 //! The right-hand inspector for whatever is selected.
 
-use super::actions::{InspectorTab, Selection, UiAction};
+use super::actions::{Selection, UiAction};
 use super::art::Art;
 use super::context::*;
 use super::inspector_agent;
@@ -295,14 +295,8 @@ fn draw_simple(ui: &mut Ui, title: &str, lines: &[String], rect: Rect) {
     );
 }
 
-pub fn draw(
-    ui: &mut Ui,
-    art: &Art,
-    sim: &Sim,
-    selection: Selection,
-    tab: InspectorTab,
-    following: bool,
-) {
+pub fn draw(ui: &mut Ui, art: &Art, play: &crate::state::play::PlayState, selection: Selection) {
+    let sim = &play.sim;
     let data = game_data();
     let full = inspector_rect();
     let rect = match selection {
@@ -314,7 +308,7 @@ pub fn draw(
     match selection {
         Selection::Agent(id) => {
             if let Some(agent) = sim.agent(id) {
-                inspector_agent::draw(ui, art, sim, agent, tab, following, rect);
+                inspector_agent::draw(ui, art, play, agent, rect);
             }
         }
         Selection::Structure(id) => {

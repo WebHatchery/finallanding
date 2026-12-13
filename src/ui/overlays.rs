@@ -28,9 +28,20 @@ pub fn overlay_rect() -> Rect {
     )
 }
 
+fn bounds(play: &PlayState, overlay: Overlay) -> Rect {
+    let mut rect = overlay_rect();
+    if overlay == Overlay::Colonists {
+        let count = play.sim.agents.len();
+        let rows = count.clamp(1, 12).div_ceil(3);
+        let height = 102.0 + 186.0 * rows as f32 + if count > 12 { 64.0 } else { 0.0 };
+        rect.y += (rect.h - height) * 0.5;
+        rect.h = height;
+    }
+    rect
+}
+
 /// Draw the shared frame and return the content area.
-fn frame(ui: &mut Ui, title: &str, subtitle: &str) -> Rect {
-    let rect = overlay_rect();
+fn frame(ui: &mut Ui, rect: Rect, title: &str, subtitle: &str) -> Rect {
     ui.block(rect);
     draw_rectangle(
         rect.x,
@@ -75,7 +86,7 @@ fn section_links(ui: &mut Ui, play: &PlayState, overlay: Overlay) {
         Overlay::Colonists | Overlay::Relations => &people[..],
         _ => return,
     };
-    let rect = overlay_rect();
+    let rect = bounds(play, overlay);
     let mut x = rect.x + rect.w - 164.0;
     for &(destination, key) in links.iter().rev() {
         if destination == overlay
@@ -105,14 +116,21 @@ fn section_links(ui: &mut Ui, play: &PlayState, overlay: Overlay) {
 
 pub fn draw(ui: &mut Ui, art: &Art, play: &PlayState, overlay: Overlay) {
     let data = game_data();
+    let rect = bounds(play, overlay);
     match overlay {
         Overlay::Colony => {
-            let content = frame(ui, data.label("tool_colony"), data.label("colony_subtitle"));
+            let content = frame(
+                ui,
+                rect,
+                data.label("tool_colony"),
+                data.label("colony_subtitle"),
+            );
             colony::draw(ui, play, content);
         }
         Overlay::Research => {
             let content = frame(
                 ui,
+                rect,
                 data.label("tool_research"),
                 data.label("research_subtitle"),
             );
@@ -121,6 +139,7 @@ pub fn draw(ui: &mut Ui, art: &Art, play: &PlayState, overlay: Overlay) {
         Overlay::Colonists => {
             let content = frame(
                 ui,
+                rect,
                 data.label("tool_colonists"),
                 data.label("colonists_subtitle"),
             );
@@ -129,6 +148,7 @@ pub fn draw(ui: &mut Ui, art: &Art, play: &PlayState, overlay: Overlay) {
         Overlay::Relations => {
             let content = frame(
                 ui,
+                rect,
                 data.label("tool_relations"),
                 data.label("relations_subtitle"),
             );
@@ -137,6 +157,7 @@ pub fn draw(ui: &mut Ui, art: &Art, play: &PlayState, overlay: Overlay) {
         Overlay::Expeditions => {
             let content = frame(
                 ui,
+                rect,
                 data.label("tool_expeditions"),
                 data.label("expeditions_subtitle"),
             );
@@ -145,6 +166,7 @@ pub fn draw(ui: &mut Ui, art: &Art, play: &PlayState, overlay: Overlay) {
         Overlay::Chronicle => {
             let content = frame(
                 ui,
+                rect,
                 data.label("tool_chronicle"),
                 data.label("chronicle_subtitle"),
             );
@@ -153,13 +175,14 @@ pub fn draw(ui: &mut Ui, art: &Art, play: &PlayState, overlay: Overlay) {
         Overlay::Council => {
             let content = frame(
                 ui,
+                rect,
                 data.label("tool_council"),
                 data.label("council_subtitle"),
             );
             council::draw(ui, play, content);
         }
         Overlay::Help => {
-            let content = frame(ui, data.label("help"), data.label("help_subtitle"));
+            let content = frame(ui, rect, data.label("help"), data.label("help_subtitle"));
             help::draw(ui, play, content);
         }
     }

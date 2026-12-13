@@ -73,6 +73,7 @@ pub enum UiAction {
     ToggleTracker,
     ToggleRoster,
     ToggleCamera,
+    BondsPage(usize),
     FatesPage(Option<usize>),
     SaveAndExit,
 }

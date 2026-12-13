@@ -75,6 +75,7 @@ visible control and keyboard shortcuts are only supplements.
 | Inspection | Why is this survivor doing that? | Inspector beside the map | Close or Follow | Activity, mood, needs and thoughts | Mind, bonds and life story in tabs |
 | Research | Which technology next | Known technologies, laid out from what was found | Set as research focus | Cost, progress, inspiring species, prerequisites, unlocks, forks, native finds | Hidden and absent technologies |
 | Expeditions | Where to send people | Site list | Call for volunteers | Danger, duration, yield, rewards | Results until return |
+| People | Who needs attention? | Portraits and current goals | Inspect a survivor | Mood, activity, location and danger | Skills, traits and history |
 | Relations | Who is close or in conflict | Relationship web | Tap a survivor | Two-sided opinions | Thought history |
 | Chronicle | What happened and why | Daily reports and entries | Filter / page | Category, day | Older entries via paging |
 | Council (Act IV) | Which future to propose | Three ending cards | Propose this future | Projected support, champions, opponents | Capstone details |

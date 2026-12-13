@@ -12,7 +12,7 @@ const WIDTH: f32 = 222.0;
 const ROW: f32 = 76.0;
 const LIMIT: usize = 11;
 
-fn expression(x: f32, y: f32, mood: f32) {
+pub(super) fn expression(x: f32, y: f32, mood: f32) {
     let color = level_color(mood);
     draw_circle(x, y, 11.0, color);
     for dx in [-3.5, 3.5] {

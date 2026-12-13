@@ -299,6 +299,7 @@ window (scale 0.67). Touch targets are at least 48 virtual pixels.
 | Inspection | Understand a survivor or building | Inspector panel beside the map | Close or follow | Activity, mood, needs and thoughts | Mind, bonds, life story and chronicle |
 | Research | Which technology next | Tech tree overlay | Set focus | Cost, unlocks, prerequisites, forks, inspiring species, native finds | Hidden and absent technologies |
 | Expeditions | Where to send people | Site list | Call for volunteers | Danger, duration, rewards | Results until return |
+| People | Who needs attention? | Portraits and current goals | Inspect a survivor | Mood, activity, location and danger | Skills, traits and history |
 | Relations | Who is close or in conflict | Relationship web | Select a survivor | Opinion values and status | Thought history |
 | Chronicle | What happened and why | Daily entry list | Read and filter | Category filters | Older years via paging |
 | Divergence vote | Which future to propose | Three ending cards | Propose | Projected support per survivor | Capstone details |

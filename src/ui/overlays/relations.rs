@@ -91,8 +91,10 @@ fn draw_side(ui: &mut Ui, play: &PlayState, focus: Option<AgentId>, rect: Rect) 
     }
     let inspect = Rect::new(x, rect.y + rect.h - 62.0, rect.w - 32.0, 48.0);
     if ui.button(inspect, data.label("inspect"), Tone::Primary, true) {
-        ui.act(UiAction::CloseOverlay);
         ui.act(UiAction::Select(Selection::Agent(agent.id)));
+        ui.act(UiAction::InspectorTab(
+            crate::ui::actions::InspectorTab::Bonds,
+        ));
     }
 }
 
@@ -103,7 +105,9 @@ pub fn draw(ui: &mut Ui, art: &Art, play: &PlayState, content: Rect) {
     let center = graph.center();
     let radius = graph.h.min(graph.w) * 0.42;
     let spots = positions(&agents, center, radius);
-    let focus = play.relation_focus;
+    let focus = play
+        .relation_focus
+        .filter(|id| agents.iter().any(|a| a.id == *id));
     let spot = |id: AgentId| spots.iter().find(|(a, _)| *a == id).map(|(_, p)| *p);
     for (index, a) in agents.iter().enumerate() {
         for b in agents.iter().skip(index + 1) {
@@ -130,12 +134,8 @@ pub fn draw(ui: &mut Ui, art: &Art, play: &PlayState, content: Rect) {
             rect.y,
             rect.w,
             rect.h,
-            if selected { 3.0 } else { 1.5 },
-            if selected {
-                SELECT
-            } else {
-                level_color(agent.mood)
-            },
+            if selected { 3.0 } else { 1.0 },
+            if selected { ACCENT } else { LINE },
         );
         label_centered(
             &agent.given_name,

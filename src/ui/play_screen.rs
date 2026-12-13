@@ -46,14 +46,7 @@ pub fn draw(ui: &mut Ui, art: &Art, play: &mut PlayState, frame: &VirtualUi) {
         };
         tracker::draw_toasts(ui, play, limit);
         if let Some(selection) = play.selection {
-            inspector::draw(
-                ui,
-                art,
-                &play.sim,
-                selection,
-                play.inspector_tab,
-                play.follow,
-            );
+            inspector::draw(ui, art, play, selection);
         }
         if play.build_open {
             build_panel::draw(ui, play);

@@ -272,6 +272,10 @@ pub fn begin_scene(game: &mut Game, scene: &str) {
             play.tool = Some("habitat_dome".into());
             play.build_category = crate::data::BuildingCategory::Shelter;
         }
+        "crew_late" => {
+            let play = playing(game, played_to(300));
+            play.overlay = Some(Overlay::Colonists);
+        }
         "research" | "colonists" | "relations" | "expeditions" | "chronicle" | "colony_overlay" => {
             let play = playing(game, played_to(90));
             play.overlay = Some(match scene {

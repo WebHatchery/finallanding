@@ -10,7 +10,7 @@ use crate::ui::describe::goal_text;
 use crate::ui::theme::*;
 use macroquad::prelude::*;
 
-const ROW: f32 = 64.0;
+const PAGE: usize = 12;
 
 fn status_text(agent: &Agent) -> (String, Color) {
     let data = game_data();
@@ -28,165 +28,139 @@ fn status_text(agent: &Agent) -> (String, Color) {
     }
 }
 
-fn columns(content: Rect) -> [f32; 7] {
-    let x = content.x;
-    [
-        x + 80.0,
-        x + 330.0,
-        x + 430.0,
-        x + 560.0,
-        x + 900.0,
-        x + 1260.0,
-        x + 1560.0,
-    ]
+fn concern(agent: &Agent) -> Option<String> {
+    use crate::data::Need;
+    let data = game_data();
+    if agent.mental_break.is_some() {
+        return Some(data.label("activity_breaking").to_owned());
+    }
+    if agent.health.ill {
+        return Some(data.label("ill").to_owned());
+    }
+    if agent.health.hp < 50.0 {
+        return Some(format!("{} {:.0}", data.label("health"), agent.health.hp));
+    }
+    let need = Need::ALL
+        .into_iter()
+        .min_by(|a, b| agent.needs.get(*a).total_cmp(&agent.needs.get(*b)))?;
+    let value = agent.needs.get(need);
+    (value < 20.0).then(|| {
+        format!(
+            "{} {:.0}",
+            data.label(&format!("need_{}", need.key())),
+            value
+        )
+    })
+}
+
+fn portrait(ui: &mut Ui, art: &Art, play: &PlayState, agent: &Agent, row: Rect) {
+    let alive = agent.is_alive();
+    let hovered = alive && ui.hovered(row);
+    draw_rectangle(
+        row.x,
+        row.y,
+        row.w,
+        row.h,
+        if hovered { PANEL_HOVER } else { PANEL_SOLID },
+    );
+    art.draw_portrait(
+        agent.portrait,
+        agent.hue,
+        Rect::new(row.x + 16.0, row.y + 16.0, 136.0, 136.0),
+    );
+    let x = row.x + 172.0;
+    let width = row.w - 192.0;
+    label_fit(
+        &agent.name(),
+        x,
+        row.y + 20.0,
+        width - 44.0,
+        TEXT_HEADING,
+        if alive { TEXT } else { TEXT_DIM },
+    );
+    let (status, color) = status_text(agent);
+    label_fit(&status, x, row.y + 62.0, width, TEXT_BODY, color);
+    if !alive {
+        return;
+    }
+    crate::ui::roster::expression(row.x + row.w - 32.0, row.y + 34.0, agent.mood);
+    if agent.is_present() {
+        if let Some(place) = agent.inside.and_then(|id| play.sim.world.structure(id)) {
+            label_fit(
+                &place.def().name,
+                x,
+                row.y + 90.0,
+                width,
+                TEXT_BODY,
+                TEXT_DIM,
+            );
+        }
+        if let Some(danger) = concern(agent) {
+            label_fit(&danger, x, row.y + 124.0, width, TEXT_BODY, BAD);
+        } else {
+            let goal = agent
+                .current_goal()
+                .map(|goal| goal_text(&play.sim, &goal))
+                .unwrap_or_default();
+            let activity = status.to_lowercase();
+            let detail = if goal.is_empty() || activity.starts_with(&goal.to_lowercase()) {
+                agent
+                    .ambition_def()
+                    .map(|a| a.name.as_str())
+                    .unwrap_or_default()
+            } else {
+                &goal
+            };
+            label_fit(detail, x, row.y + 124.0, width, TEXT_BODY, CYAN);
+        }
+    }
+    if ui.hit(row) {
+        ui.act(UiAction::Select(Selection::Agent(agent.id)));
+    }
 }
 
 pub fn draw(ui: &mut Ui, art: &Art, play: &PlayState, content: Rect) {
-    let data = game_data();
-    let cols = columns(content);
-    for (index, key) in [
-        "col_name",
-        "col_age",
-        "col_mood",
-        "col_goal",
-        "col_traits",
-        "col_skills",
-        "col_ambition",
-    ]
-    .iter()
-    .enumerate()
-    {
-        label(
-            &data.label(key).to_uppercase(),
-            cols[index],
-            content.y,
-            TEXT_SMALL,
-            ACCENT,
+    let mut agents: Vec<_> = play.sim.agents.iter().collect();
+    agents.sort_by_key(|a| (!a.is_alive(), a.joined_day, a.id));
+    let offset = (play.scroll.max(0.0) as usize).min(agents.len().saturating_sub(1));
+    let step = (content.w + 18.0) / 3.0;
+    for (index, agent) in agents.iter().skip(offset).take(PAGE).enumerate() {
+        let rect = Rect::new(
+            content.x + (index % 3) as f32 * step,
+            content.y + (index / 3) as f32 * 186.0,
+            step - 18.0,
+            168.0,
         );
+        portrait(ui, art, play, agent, rect);
     }
-    let mut agents: Vec<&Agent> = play.sim.agents.iter().collect();
-    agents.sort_by_key(|a| (!a.is_alive(), a.is_child, a.joined_day, a.id));
-    let visible_rows = ((content.h - 40.0) / ROW) as usize;
-    let max_scroll = agents.len().saturating_sub(visible_rows);
-    let offset = (play.scroll.max(0.0) as usize).min(max_scroll);
-    let mut y = content.y + 32.0;
-    for agent in agents.iter().skip(offset).take(visible_rows) {
-        let row = Rect::new(content.x, y, content.w, ROW - 6.0);
-        let alive = agent.is_alive();
-        if ui.hovered(row) && alive {
-            draw_rectangle(row.x, row.y, row.w, row.h, PANEL_HOVER);
-        }
-        let tint = if alive { 0.0 } else { 120.0 };
-        art.draw_portrait(
-            agent.portrait,
-            agent.hue + tint,
-            Rect::new(content.x + 8.0, y + 3.0, 52.0, 52.0),
-        );
-        let name_color = if alive { TEXT } else { TEXT_FAINT };
-        label_fit(
-            &agent.name(),
-            cols[0],
-            y + 6.0,
-            240.0,
-            TEXT_BODY,
-            name_color,
-        );
-        let (status, status_color) = status_text(agent);
-        label_fit(&status, cols[0], y + 32.0, 240.0, TEXT_SMALL, status_color);
-        label(
-            &format!("{:.0}", agent.age_years),
-            cols[1],
-            y + 16.0,
+    if agents.len() > PAGE {
+        let y = content.bottom() - 54.0;
+        let x = content.right() - 324.0;
+        label_right(
+            &format!(
+                "{} – {} / {}",
+                offset + 1,
+                (offset + PAGE).min(agents.len()),
+                agents.len()
+            ),
+            x - 20.0,
+            y + 14.0,
             TEXT_BODY,
             TEXT_DIM,
         );
-        if alive {
-            meter(
-                Rect::new(cols[2], y + 26.0, 100.0, 8.0),
-                agent.mood / 100.0,
-                level_color(agent.mood),
-            );
-            let goal = agent
-                .current_goal()
-                .map(|g| goal_text(&play.sim, &g))
-                .unwrap_or_default();
-            label_fit(&goal, cols[3], y + 16.0, 320.0, TEXT_BODY, TEXT);
-        }
-        let traits: Vec<&str> = agent
-            .traits
-            .iter()
-            .filter_map(|t| data.trait_def(t))
-            .map(|t| t.name.as_str())
-            .collect();
-        label_fit(
-            &traits.join(", "),
-            cols[4],
-            y + 16.0,
-            340.0,
-            TEXT_SMALL + 1.0,
-            TEXT_DIM,
-        );
-        let mut skills: Vec<_> = crate::data::Skill::ALL
-            .iter()
-            .map(|s| (*s, agent.skills.level(*s)))
-            .collect();
-        skills.sort_by_key(|entry| std::cmp::Reverse(entry.1));
-        let top: Vec<String> = skills
-            .iter()
-            .take(3)
-            .map(|(s, l)| format!("{} {}", data.label(s.key()), l))
-            .collect();
-        label_fit(
-            &top.join(" · "),
-            cols[5],
-            y + 16.0,
-            290.0,
-            TEXT_SMALL + 1.0,
-            CYAN,
-        );
-        let ambition = agent
-            .ambition_def()
-            .map(|a| a.name.clone())
-            .unwrap_or_default();
-        let color = if agent.ambition.fulfilled {
-            GOOD
-        } else {
-            TEXT_DIM
-        };
-        label_fit(
-            &ambition,
-            cols[6],
-            y + 16.0,
-            content.x + content.w - cols[6],
-            TEXT_SMALL + 1.0,
-            color,
-        );
-        if alive && ui.hit(row) {
-            ui.act(UiAction::CloseOverlay);
-            ui.act(UiAction::Select(Selection::Agent(agent.id)));
-        }
-        y += ROW;
-    }
-    if max_scroll > 0 {
-        let up = Rect::new(
-            content.x + content.w - 120.0,
-            content.y + content.h - 50.0,
-            56.0,
-            46.0,
-        );
-        let down = Rect::new(
-            content.x + content.w - 58.0,
-            content.y + content.h - 50.0,
-            56.0,
-            46.0,
-        );
-        ui.action_button(up, "^", Tone::Quiet, offset > 0, UiAction::Scroll(-4.0));
         ui.action_button(
-            down,
-            "v",
+            Rect::new(x, y, 152.0, 50.0),
+            game_data().label("back"),
             Tone::Quiet,
-            offset < max_scroll,
-            UiAction::Scroll(4.0),
+            offset > 0,
+            UiAction::Scroll(-(PAGE as f32)),
+        );
+        ui.action_button(
+            Rect::new(x + 164.0, y, 152.0, 50.0),
+            game_data().label("next"),
+            Tone::Quiet,
+            offset + PAGE < agents.len(),
+            UiAction::Scroll(PAGE as f32),
         );
     }
 }
