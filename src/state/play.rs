@@ -16,6 +16,7 @@ pub const SPEED_PAUSED: usize = 0;
 pub struct Toast {
     pub text: String,
     pub category: Category,
+    pub participants: Vec<AgentId>,
     pub born: f32,
 }
 

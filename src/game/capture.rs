@@ -208,6 +208,36 @@ pub fn begin_scene(game: &mut Game, scene: &str) {
         "colony" => {
             playing(game, at_hour(played_to(14), 10.0));
         }
+        "social" => {
+            let mut sim = played_to(1);
+            let interval = Calendar::ticks_per_day() / PLANS_PER_DAY;
+            while sim.calendar.day() <= 30 && !sim.colony.campaign.is_over() {
+                if sim.calendar.tick_of_day().is_multiple_of(interval) {
+                    autoplay::plan(&mut sim);
+                }
+                let start = sim.colony.chronicle.entries.len();
+                sim.step();
+                if sim
+                    .colony
+                    .chronicle
+                    .entries
+                    .iter()
+                    .skip(start)
+                    .any(|entry| {
+                        entry.category == crate::colony::chronicle::Category::Relationship
+                            && entry.importance > 0
+                    })
+                {
+                    let play = playing(game, sim);
+                    play.seen_entries = start;
+                    play.speed = crate::state::play::SPEED_PAUSED;
+                    super::collect_toasts(play);
+                    return;
+                }
+            }
+            eprintln!("No relationship event in the first month");
+            playing(game, sim);
+        }
         "night" => {
             playing(game, at_hour(played_to(30), 22.5));
         }

@@ -85,6 +85,8 @@ at the site, with a link to the full roster when more are present. Tap the
 column heading to collapse it. Tap a portrait for needs and thoughts, then
 tap it again to centre the camera. The right inspector replaces the act
 summary while a selection is open. Tap the act to expand its objectives.
+When a relationship changes, tap the brief Bonds message to find a participant
+and see their relationships. Journal retains the event after the message fades.
 
 The top strip shows time, weather, food, meals, salvage and active power
 infrastructure. Tap a stock count to see all stores. The floating toolbar

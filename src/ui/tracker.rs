@@ -1,9 +1,10 @@
 //! The act tracker, contextual alerts, toasts and status flashes that sit
 //! over the map's upper-right and lower-right corners.
 
-use super::actions::{Overlay, Selection, UiAction};
+use super::actions::{InspectorTab, Overlay, Selection, UiAction};
 use super::context::*;
 use super::theme::*;
+use crate::colony::chronicle::Category;
 use crate::data::{fill_template, game_data, Need};
 use crate::sim::campaign::{is_met, progress_text};
 use crate::state::play::PlayState;
@@ -235,8 +236,17 @@ pub fn draw_toasts(ui: &mut Ui, play: &PlayState, limit: usize) {
     for toast in play.toasts.iter().rev().take(limit) {
         let age = play.clock - toast.born;
         let alpha = (1.0 - (age - TOAST_SECONDS + 1.0).max(0.0)).clamp(0.0, 1.0);
-        let height =
-            (paragraph_height(&toast.text, width - 32.0, TEXT_SMALL + 1.0) + 18.0).max(46.0);
+        let focus = toast
+            .participants
+            .iter()
+            .filter(|_| toast.category == Category::Relationship)
+            .find_map(|&id| play.sim.agent(id).filter(|a| a.is_present()));
+        let text_width = if focus.is_some() {
+            width - 122.0
+        } else {
+            width - 32.0
+        };
+        let height = (paragraph_height(&toast.text, text_width, TEXT_BODY) + 20.0).max(50.0);
         y -= height + 8.0;
         let rect = Rect::new(VIRTUAL_WIDTH - PAD - width, y, width, height);
         draw_rectangle(
@@ -257,12 +267,27 @@ pub fn draw_toasts(ui: &mut Ui, play: &PlayState, limit: usize) {
         paragraph(
             &toast.text,
             rect.x + 16.0,
-            rect.y + 8.0,
-            width - 32.0,
-            TEXT_SMALL + 1.0,
+            rect.y + 10.0,
+            text_width,
+            TEXT_BODY,
             Color::new(TEXT.r, TEXT.g, TEXT.b, alpha),
         );
-        if ui.hit(rect) {
+        if let Some(agent) = focus {
+            label_right(
+                game_data().label("tab_bonds"),
+                rect.x + width - 16.0,
+                rect.center().y - 10.0,
+                TEXT_BODY,
+                Color::new(color.r, color.g, color.b, alpha),
+            );
+            if ui.hit(rect) {
+                ui.act(UiAction::Select(Selection::Agent(agent.id)));
+                ui.act(UiAction::InspectorTab(InspectorTab::Bonds));
+                ui.act(UiAction::JumpTo(agent.tile));
+            }
+        } else if ui.hit(rect) {
+            ui.act(UiAction::ChronicleDay(None));
+            ui.act(UiAction::ChronicleFilter(None));
             ui.act(UiAction::Open(Overlay::Chronicle));
         }
     }

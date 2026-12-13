@@ -202,17 +202,23 @@ fn follow_selection(play: &mut PlayState) {
     }
 }
 
-/// Major chronicle entries surface briefly as toasts.
+/// Major news and changes in personal relationships surface briefly on the map.
 fn collect_toasts(play: &mut PlayState) {
     let entries = &play.sim.colony.chronicle.entries;
     if play.seen_entries > entries.len() {
         play.seen_entries = entries.len();
     }
     for entry in entries.iter().skip(play.seen_entries) {
-        if entry.importance >= 2 {
+        let social = entry.category == crate::colony::chronicle::Category::Relationship;
+        if entry.importance >= 2 || (social && entry.importance >= 1) {
+            // Keep a single recent social story so a busy group leaves room for colony news.
+            if social {
+                play.toasts.retain(|toast| toast.category != entry.category);
+            }
             play.toasts.push(Toast {
                 text: entry.text.clone(),
                 category: entry.category,
+                participants: entry.agents.clone(),
                 born: play.clock,
             });
         }
